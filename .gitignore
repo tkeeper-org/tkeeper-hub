@@ -1,0 +1,60 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+/reports/
+
+# Eclipse
+.project
+.classpath
+.settings/
+bin/
+
+# IntelliJ
+.idea
+*.ipr
+*.iml
+*.iws
+
+# NetBeans
+nb-configuration.xml
+
+# Visual Studio Code
+.vscode
+.factorypath
+
+# OSX
+.DS_Store
+
+# Vim
+*.swp
+*.swo
+
+# patch
+*.orig
+*.rej
+
+# Local environment
+.env
+.env.*
+!.env.example
+.local-stand/
+/scripts/local-stand
+/scripts/local_stand*.py
+/scripts/test_local_stand*.py
+/scripts/README.md
+__pycache__/
+
+# Plugin directory
+/.quarkus/cli/plugins/
+# TLS Certificates
+.certs/
+
+# Vale packages
+/styles/Google/
+/styles/ai-tells/
+/styles/config/templates/
+
+/config/*
+!/config/explorers.properties.example
+devfiles/
