@@ -1,0 +1,492 @@
+[ {
+  "module" : "commons",
+  "name" : "Bytes.fromHex",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Bytes"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Bytes.fromBase64",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Bytes"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Bytes.fromUtf8",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Bytes"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Time.parse",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Time"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Time.seconds",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Time"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Time.millis",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Time"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Time.now",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Time"
+  },
+  "constant" : false
+}, {
+  "module" : "commons",
+  "name" : "Duration.seconds",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Duration"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Duration.millis",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Duration"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Duration.minutes",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Duration"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Duration.hours",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Duration"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "Duration.days",
+  "parameters" : [ {
+    "kind" : "Number"
+  } ],
+  "result" : {
+    "kind" : "Duration"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "crypto.sha256",
+  "parameters" : [ {
+    "kind" : "Bytes"
+  } ],
+  "result" : {
+    "kind" : "Bytes"
+  },
+  "constant" : true
+}, {
+  "module" : "commons",
+  "name" : "count",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Integer"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "slice",
+  "parameters" : [ {
+    "kind" : "Integer"
+  }, {
+    "kind" : "Integer"
+  } ],
+  "result" : {
+    "kind" : "Bytes"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "contains",
+  "parameters" : [ {
+    "kind" : "Bytes"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "startsWith",
+  "parameters" : [ {
+    "kind" : "Bytes"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "endsWith",
+  "parameters" : [ {
+    "kind" : "Bytes"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toHex",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Text"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toBase64",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Text"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toUtf8",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Text"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Bytes"
+  }
+}, {
+  "module" : "commons",
+  "name" : "count",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Integer"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Text"
+  }
+}, {
+  "module" : "commons",
+  "name" : "slice",
+  "parameters" : [ {
+    "kind" : "Integer"
+  }, {
+    "kind" : "Integer"
+  } ],
+  "result" : {
+    "kind" : "Text"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Text"
+  }
+}, {
+  "module" : "commons",
+  "name" : "contains",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Text"
+  }
+}, {
+  "module" : "commons",
+  "name" : "startsWith",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Text"
+  }
+}, {
+  "module" : "commons",
+  "name" : "endsWith",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Text"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toSeconds",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Number"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Time"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toMillis",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Number"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Time"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toText",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Text"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Time"
+  }
+}, {
+  "module" : "commons",
+  "name" : "hour",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Integer"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Time"
+  }
+}, {
+  "module" : "commons",
+  "name" : "dayOfWeek",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Text"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Time"
+  }
+}, {
+  "module" : "commons",
+  "name" : "startOfDay",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Time"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Time"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toSeconds",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Number"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Duration"
+  }
+}, {
+  "module" : "commons",
+  "name" : "toMillis",
+  "parameters" : [ ],
+  "result" : {
+    "kind" : "Number"
+  },
+  "constant" : true,
+  "receiver" : {
+    "kind" : "Duration"
+  }
+}, {
+  "module" : "evm",
+  "name" : "evm.validAddress",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true
+}, {
+  "module" : "evm",
+  "name" : "evm.addressEquals",
+  "parameters" : [ {
+    "kind" : "Text"
+  }, {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true
+}, {
+  "module" : "evm",
+  "name" : "crypto.keccak256",
+  "parameters" : [ {
+    "kind" : "Bytes"
+  } ],
+  "result" : {
+    "kind" : "Bytes"
+  },
+  "constant" : true
+}, {
+  "module" : "bitcoin",
+  "name" : "bitcoin.validAddress",
+  "parameters" : [ {
+    "kind" : "Text"
+  }, {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true
+}, {
+  "module" : "tron",
+  "name" : "tron.validAddress",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true
+}, {
+  "module" : "tron",
+  "name" : "tron.addressEquals",
+  "parameters" : [ {
+    "kind" : "Text"
+  }, {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true
+}, {
+  "module" : "payment",
+  "name" : "payment.minorUnits",
+  "parameters" : [ {
+    "kind" : "Text"
+  }, {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Integer"
+  },
+  "constant" : true
+}, {
+  "module" : "payment",
+  "name" : "payment.currencyScale",
+  "parameters" : [ {
+    "kind" : "Text"
+  } ],
+  "result" : {
+    "kind" : "Integer"
+  },
+  "constant" : true
+}, {
+  "module" : "payment",
+  "name" : "payment.matchesIdentity",
+  "parameters" : [ {
+    "kind" : "Map",
+    "element" : {
+      "kind" : "Text"
+    }
+  }, {
+    "kind" : "Map",
+    "element" : {
+      "kind" : "Text"
+    }
+  } ],
+  "result" : {
+    "kind" : "Boolean"
+  },
+  "constant" : true
+} ]
