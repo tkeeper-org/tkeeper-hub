@@ -1,0 +1,10 @@
+export const SESSION_REQUIRED_EVENT = 'tkeeper:session-required';
+export const HUB_SESSION_HEADER = 'X-Hub-Session';
+export const AUTH_CALLBACK_PATH = '/auth/callback';
+export const AUTH_POPUP_PATH = '/auth/popup';
+export const SIGNED_OUT_PATH = '/auth/signed-out';
+export const AUTH_TRANSACTION_PREFIX = 'tkeeper:oidc:';
+export const AUTH_CONFIG_LIMIT = 32 * 1024;
+export const TOKEN_RENEW_WINDOW_SECONDS = 30;
+export const AUTH_REQUEST_TIMEOUT_SECONDS = 20;
+export const AUTH_LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
