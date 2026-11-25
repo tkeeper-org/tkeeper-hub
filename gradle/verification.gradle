@@ -1,0 +1,48 @@
+def maintainedMarkdown = fileTree(rootDir) {
+    include 'README.md', 'frontend/README.md'
+    include 'integration-tests/README.md', 'src/main/resources/**/*.md'
+}
+
+tasks.register('docsLint', Exec) {
+    group = 'verification'
+    description = 'Checks maintained Markdown with Vale.'
+    workingDir rootDir
+
+    doFirst {
+        commandLine(['vale', '--no-global', '--config', rootProject.file('.vale.ini').absolutePath] +
+                maintainedMarkdown.files.sort().collect { it.absolutePath })
+    }
+}
+
+tasks.register('frontendTest', Exec) {
+    group = 'verification'
+    description = 'Runs frontend unit, render, server and package tests.'
+    workingDir rootProject.file('frontend')
+    commandLine 'npm', 'test'
+}
+
+tasks.register('frontendPackage', Exec) {
+    group = 'build'
+    description = 'Checks dependencies, builds in the OS sandbox and verifies the browser runtime.'
+    dependsOn tasks.named('frontendTest')
+    workingDir rootProject.file('frontend')
+    commandLine 'npm', 'run', 'package'
+}
+
+tasks.named('quarkusBuild') { mustRunAfter tasks.named('test') }
+tasks.named('frontendTest') { mustRunAfter tasks.named('test') }
+
+gradle.projectsEvaluated {
+    project(':integration-tests:functional').tasks.named('test') {
+        mustRunAfter rootProject.tasks.named('test')
+        mustRunAfter rootProject.tasks.named('frontendPackage')
+        mustRunAfter rootProject.tasks.named('docsLint')
+    }
+}
+
+tasks.register('releaseGate') {
+    group = 'verification'
+    description = 'Checks Hub, frontend, documentation and the running Keeper integration fixture.'
+    dependsOn tasks.named('check'), tasks.named('docsLint'), tasks.named('frontendPackage')
+    dependsOn ':integration-tests:check', ':integration-tests:functional:test'
+}

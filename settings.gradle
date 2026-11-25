@@ -1,0 +1,33 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id "${quarkusPluginId}" version "${quarkusPluginVersion}"
+    }
+}
+rootProject.name = 'tkeeper-hub'
+
+include 'integration-tests', 'integration-tests:functional'
+
+def edictRoot = file('external/tkeeper/edict')
+if (!new File(edictRoot, 'core/build.gradle').isFile()) {
+    throw new GradleException('TKeeper submodule is missing. Run git submodule update --init --recursive.')
+}
+
+def edictModules = ['core', 'extension-api', 'fn-commons', 'authority', 'authority-oci', 'oras', 'formats', 'json', 'typed', 'x509',
+    'digital-assets', 'digital-assets:contracts', 'digital-assets:evm', 'digital-assets:bitcoin',
+    'digital-assets:tron', 'digital-assets:solana', 'digital-assets:xrp', 'digital-assets:xlm',
+    'digital-assets:xlm:soroban', 'agentic-payments', 'agentic-payments:ap2', 'agentic-payments:mc-vi']
+include 'edict'
+project(':edict').projectDir = file('integration/edict')
+edictModules.each { name ->
+    include "edict:$name"
+    project(":edict:$name").projectDir = new File(edictRoot, name.replace(':', '/'))
+}
+gradle.beforeProject { target ->
+    if (target.path.startsWith(':edict')) {
+        target.layout.buildDirectory.set(new File(rootDir, 'build/' + target.path.substring(1).replace(':', '/')))
+    }
+}

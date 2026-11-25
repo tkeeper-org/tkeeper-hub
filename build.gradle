@@ -1,0 +1,144 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version "2.4.10"
+    id "org.jetbrains.kotlin.plugin.allopen" version "2.4.10"
+    id 'io.quarkus'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = uri('https://central.sonatype.com/repository/maven-snapshots/')
+        mavenContent { snapshotsOnly() }
+        content { includeGroup 'org.exploit.verdict'; includeGroup 'org.exploit' }
+    }
+}
+
+sourceSets {
+    codegen
+    main.java.srcDir layout.buildDirectory.dir('generated/jooq')
+}
+
+dependencies {
+    implementation platform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    implementation platform('com.google.protobuf:protobuf-bom:4.36.0')
+    implementation 'io.quarkus:quarkus-rest'
+    implementation 'io.quarkus:quarkus-rest-jackson'
+    implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
+    implementation 'com.nimbusds:nimbus-jose-jwt'
+    implementation 'io.quarkus:quarkus-kotlin'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8'
+    implementation 'io.quarkus:quarkus-arc'
+    implementation 'io.quarkus:quarkus-vertx'
+    implementation 'io.quarkus:quarkus-jdbc-postgresql'
+    implementation 'io.quarkus:quarkus-liquibase'
+    implementation 'io.quarkus:quarkus-oidc'
+    implementation 'io.quarkus:quarkus-smallrye-openapi'
+    implementation('io.quarkus:quarkus-smallrye-health') {
+        // Quarkus JSON-P supplies the API and Parsson provider separately.
+        exclude group: 'org.eclipse.parsson', module: 'jakarta.json'
+    }
+    implementation 'io.quarkus:quarkus-hibernate-validator'
+    implementation 'io.quarkus:quarkus-scheduler'
+    implementation 'org.jooq:jooq:3.21.9'
+    implementation 'io.quarkiverse.mcp:quarkus-mcp-server-http:2.0.3'
+    ['authority', 'fn-commons', 'typed', 'x509', 'digital-assets:evm', 'digital-assets:bitcoin',
+     'digital-assets:tron', 'digital-assets:solana', 'digital-assets:xrp', 'digital-assets:xlm',
+     'agentic-payments:ap2', 'agentic-payments:mc-vi'].each {
+        implementation project(":edict:$it")
+    }
+    testImplementation 'io.quarkus:quarkus-junit'
+    testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.mockito:mockito-core'
+    testImplementation project(':edict:authority-oci')
+    testImplementation 'io.swagger.parser.v3:swagger-parser-v3:2.1.48'
+    testImplementation 'com.networknt:json-schema-validator:2.0.1'
+
+    codegenImplementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    codegenImplementation 'org.jooq:jooq-codegen:3.21.9'
+    codegenImplementation 'org.liquibase:liquibase-core'
+    codegenImplementation 'org.postgresql:postgresql'
+    codegenImplementation 'org.testcontainers:testcontainers-postgresql'
+    codegenRuntimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+}
+
+group = 'org.exploit'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+allOpen {
+    annotation("jakarta.ws.rs.Path")
+    annotation("jakarta.inject.Singleton")
+    annotation("jakarta.enterprise.context.RequestScoped")
+    annotation("jakarta.persistence.Entity")
+    annotation("io.quarkus.test.junit.QuarkusTest")
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
+        javaParameters = true
+    }
+}
+
+tasks.register('generateJooq', JavaExec) {
+    dependsOn tasks.named('codegenClasses')
+    classpath = sourceSets.codegen.runtimeClasspath
+    mainClass = 'org.exploit.tkeeper.hub.generator.codegen.JooqGenerator'
+    args layout.buildDirectory.dir('generated/jooq').get().asFile.absolutePath,
+            layout.projectDirectory.dir('src/main/resources').asFile.absolutePath
+    inputs.dir('src/main/resources/db/changelog')
+    inputs.dir('src/codegen/java')
+    outputs.dir(layout.buildDirectory.dir('generated/jooq'))
+}
+
+tasks.named('compileKotlin') { dependsOn tasks.named('generateJooq') }
+tasks.named('compileJava') { dependsOn tasks.named('generateJooq') }
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'keeper-integration' }
+    systemProperty 'quarkus.devservices.enabled', 'false'
+}
+
+tasks.named('processResources') {
+    from('openapi.yaml') { into 'META-INF' }
+}
+
+tasks.register('keeperIntegrationTest') {
+    description = 'Runs functional integration tests against real Hub and Keeper nodes.'
+    group = 'verification'
+    dependsOn ':integration-tests:functional:test'
+}
+
+sourceSets {
+    catalog {
+        compileClasspath += sourceSets.main.output + configurations.runtimeClasspath
+        runtimeClasspath += sourceSets.main.output + configurations.runtimeClasspath
+    }
+}
+tasks.named('compileCatalogJava') { dependsOn tasks.named('classes') }
+tasks.register('generateEdictCatalog', JavaExec) {
+    dependsOn tasks.named('catalogClasses')
+    classpath = sourceSets.catalog.runtimeClasspath
+    mainClass = 'org.exploit.tkeeper.hub.generator.edict.EdictCatalogExporter'
+    args layout.projectDirectory.file('frontend/src/constant/edict-native-types.json').asFile.absolutePath
+}
+
+tasks.register('syncEdict', Exec) {
+    group = 'build'
+    description = 'Updates Edict parser, contract snapshots and examples from the Keeper submodule.'
+    workingDir rootDir
+    commandLine 'node', 'scripts/sync-edict.mjs'
+
+    def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+
+    doFirst {
+        environment 'ANTLR4_CLASSPATH', project(':edict:core').configurations.antlr.asPath
+        environment 'JAVA_EXECUTABLE', launcher.get().executablePath.asFile.absolutePath
+    }
+}
+
+apply from: 'gradle/verification.gradle'
