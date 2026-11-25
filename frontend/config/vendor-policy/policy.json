@@ -1,0 +1,78 @@
+{
+  "resources": {
+    "antlr4": {
+      "globals": {
+        "FileReader": true,
+        "console.error": true,
+        "console.log": true,
+        "console.warn": true,
+        "process": true
+      }
+    },
+    "jwt-decode": {
+      "globals": {
+        "TextDecoder": true,
+        "atob": true
+      }
+    },
+    "oidc-client-ts": {
+      "globals": {
+        "AbortController": true,
+        "BroadcastChannel": true,
+        "DOMException": true,
+        "TextEncoder": true,
+        "URL": true,
+        "URLSearchParams": true,
+        "addEventListener": true,
+        "btoa": true,
+        "clearInterval": true,
+        "clearTimeout": true,
+        "close": true,
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true,
+        "crypto.subtle": true,
+        "document.body.appendChild": true,
+        "document.createElement": true,
+        "fetch": true,
+        "indexedDB.open": true,
+        "localStorage": true,
+        "location.href": true,
+        "location.origin": true,
+        "open": true,
+        "opener": true,
+        "outerHeight": true,
+        "outerWidth": true,
+        "parent": true,
+        "removeEventListener": true,
+        "screenX": true,
+        "screenY": true,
+        "self": true,
+        "sessionStorage": true,
+        "setInterval": true,
+        "setTimeout": true,
+        "top": true
+      },
+      "packages": {
+        "jwt-decode": true
+      }
+    },
+    "preact": {
+      "globals": {
+        "cancelAnimationFrame": true,
+        "clearTimeout": true,
+        "document": true,
+        "queueMicrotask": true,
+        "requestAnimationFrame": true,
+        "setTimeout": true
+      }
+    },
+    "yaml": {
+      "globals": {
+        "atob": true,
+        "btoa": true,
+        "console.log": true,
+        "console.warn": true
+      }
+    }
+  }
+}

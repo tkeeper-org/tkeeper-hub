@@ -1,0 +1,17 @@
+{
+  "resources": {
+    "antlr4": { "globals": { "FileReader": false, "process": false } },
+    "oidc-client-ts": {
+      "globals": {
+        "document.body.appendChild": false,
+        "document.createElement": false,
+        "indexedDB.open": false,
+        "localStorage": false,
+        "location.assign": true,
+        "location.replace": true,
+        "stop": true,
+        "sessionStorage": false
+      }
+    }
+  }
+}
