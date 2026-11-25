@@ -1,0 +1,47 @@
+export const EDICT_INDENT = '    ';
+export const EDICT_EDITOR_LINE_HEIGHT = 26;
+export const EDICT_EDITOR_PADDING = 18;
+export const EDICT_HISTORY_LIMIT = 100;
+export const EDICT_HISTORY_BYTES = 4 * 1024 * 1024;
+export const EDICT_HISTORY_GROUP_MS = 1000;
+export const EDICT_VISIBLE_LINES = 80;
+export const EDICT_COMPLETION_LIMIT = 40;
+export const EDICT_COMPLETION_WIDTH = 360;
+export const EDICT_COMPLETION_HEIGHT = 206;
+export const EDICT_COMPLETION_GAP = 3;
+export const EDICT_COMPLETION_MARGIN = 4;
+export const EDICT_HIGHLIGHT_TOKEN_LIMIT = 2000;
+export const EDICT_BRACKET_PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '"': '"' };
+
+export const EDICT_CLOSING_BRACKET = /^[}\])]$/;
+export const EDICT_INDENTED_CLOSING_BRACKET = /^[\t ]*[}\])]$/;
+export const EDICT_COMPLETION_SUFFIX = /[\w.]$/;
+export const EDICT_LEADING_SPACES = /^ */;
+export const EDICT_AUTO_CLOSE_BOUNDARY = /[\s}\])]/;
+export const EDICT_NEWLINES_ONLY = /^[\r\n]+$/;
+export const EDICT_EXPECTED_TOKEN = /(?:expecting |missing )('[^']+'|ID\b|STRING\b|NUMBER\b)/;
+export const EDICT_MISSING_NEWLINE = /expecting \{[^}]*\b(?:WHEN_NL|NL)\b[^}]*'\}'/;
+export const EDICT_DIAGNOSTIC_PREFIX =
+  /^(SYNTAX|TYPE|UNKNOWN_NAME|INVALID_POLICY|INPUT|LIMIT|ARITHMETIC) at (\d+):(\d+):\s*/;
+export const EDICT_SYNTAX_ERROR =
+  /^(?:missing |mismatched input |extraneous input |no viable alternative|token recognition error)/;
+export const EDICT_ERROR_TOKEN = /(?:input |at )'([^']*)'/;
+export const EDICT_ADDRESS_ERROR = /EVM (?:contract )?address must/i;
+export const EDICT_UNKNOWN_NAME = /^Unknown (name|function): (.+)$/;
+export const EDICT_UNKNOWN_FIELD = /^Unknown field: (.+)$/;
+export const EDICT_APPROVER_REFERENCE_ERROR = /pinned.*(?:approver|credential).*reference|approver.*reference/i;
+export const EDICT_NON_WHITESPACE = /\S/;
+export const EDICT_LEADING_INDENT = /^[\t ]*/;
+export const EDICT_CLOSING_BRACKET_RUN = /^[}\])]+/;
+export const EDICT_LINE_BREAK = /^[\t ]*\r?\n/;
+export const EDICT_NEWLINE = /[\r\n]/;
+export const EDICT_IDENTIFIER_SUFFIX = /[A-Za-z_][A-Za-z_0-9]*$/;
+export const EDICT_PARAMETER_TYPE_POSITION = /(?:[(:,]|^)\s*`?[A-Za-z_][\w`]*\s*:\s*[\w.,<>\[\]?` ]*$/;
+export const EDICT_RETURN_TYPE_POSITION = /\)\s*:\s*[\w.,<>\[\]?` ]*$/;
+export const EDICT_EXPRESSION_PREFIX = /[=({][^\n]*$/;
+export const EDICT_RECEIVER_SUFFIX = /([A-Za-z_][A-Za-z_0-9.`]*)\.$/;
+export const EDICT_INDENT_STEP = /^(?: {1,4}|\t)/;
+export const EDICT_SPACES_ONLY = /^ +$/;
+export const EDICT_PDP_ENDPOINT = 'https://pdp.example.com';
+export const EDICT_PDP_REQUEST = 'request reserve(amount: Integer)';
+export const EDICT_PDP_DECLARATION = `pdp quota {\n    endpoint = "${EDICT_PDP_ENDPOINT}"\n    ${EDICT_PDP_REQUEST}\n}`;
