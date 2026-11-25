@@ -1,0 +1,23 @@
+language "edict-v1"
+authority "solana-structs" {
+    intent = "solana.transaction"
+    version = "1"
+    program system: solana {
+        address = "11111111111111111111111111111111"
+        struct Recipient {
+            owner: pubkey
+            amount: u64
+        }
+        struct Batch {
+            recipients: Recipient[2]
+            memo: Option<string>
+        }
+        fn submit(batches: Vec<Batch>, fallback: Option<Recipient>): bool {
+            discriminator = "01000000"
+            accounts = []
+        }
+    }
+    policy "deny-unconfigured" {
+        default deny
+    }
+}

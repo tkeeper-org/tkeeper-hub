@@ -1,0 +1,21 @@
+language "edict-v1"
+authority "soroban-structs" {
+    intent = "xlm.transaction"
+    version = "1"
+    config { networkPassphrase = "Standalone Network ; February 2017" }
+    contract limits: soroban {
+        address = "CADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMSST"
+        struct Recipient {
+            owner: address
+            amount: u256
+        }
+        struct Batch {
+            recipients: Vec<Option<Recipient>>
+            memo: Option<symbol>
+        }
+        fn submit(batches: Vec<Batch>): bool
+    }
+    policy "deny-unconfigured" {
+        default deny
+    }
+}

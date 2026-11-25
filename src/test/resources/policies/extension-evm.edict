@@ -1,0 +1,21 @@
+language "edict-v1"
+authority "evm-structs" {
+    intent = "evm.transaction"
+    version = "1"
+    config { chainId = 1 }
+    contract token: evm {
+        address = "0x1111111111111111111111111111111111111111"
+        struct Transfer {
+            to: address
+            amount: uint256
+        }
+        struct Batch {
+            transfers: Transfer[2]
+            memo: bytes20
+        }
+        fn submit(batches: Batch[]): bool
+    }
+    policy "deny-unconfigured" {
+        default deny
+    }
+}
