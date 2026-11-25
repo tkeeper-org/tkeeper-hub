@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install bubblewrap
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Verify pinned Keeper inputs
+        run: |
+          node ../scripts/sync-edict.mjs --check --require-keeper
+          node ../scripts/sync-edict-guides.mjs --check --require-keeper
+      - name: Install verified dependencies
+        run: |
+          node config/check-dependencies.mjs
+          npm ci --ignore-scripts --no-audit
+      - name: Check npm advisories
+        run: npm audit --audit-level=high
+      - name: Build and package with security checks
+        run: npm run package
+      - name: Test the server and release packaging
+        run: node --test tests/server.test.mjs tests/release-package.test.mjs
+      - name: Verify release checksums
+        run: cd release && shasum -a 256 --check --strict SHA256SUMS
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test and build Hub
+        run: ./gradlew --no-daemon :check :quarkusBuild
