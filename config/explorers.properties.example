@@ -1,0 +1,43 @@
+hub.explorers.networks.ethereum.name=Etherscan
+hub.explorers.networks.ethereum.format=evm.transaction
+hub.explorers.networks.ethereum.network=1
+hub.explorers.networks.ethereum.address-url=https://etherscan.io/address/{value}
+hub.explorers.networks.ethereum.transaction-url=https://etherscan.io/tx/{value}
+
+hub.explorers.networks.bitcoin.name=Blockstream
+hub.explorers.networks.bitcoin.format=bitcoin.transaction
+hub.explorers.networks.bitcoin.network=MAINNET
+hub.explorers.networks.bitcoin.address-url=https://blockstream.info/address/{value}
+hub.explorers.networks.bitcoin.transaction-url=https://blockstream.info/tx/{value}
+
+hub.explorers.networks.bitcoin-testnet.name=Blockstream Testnet
+hub.explorers.networks.bitcoin-testnet.format=bitcoin.transaction
+hub.explorers.networks.bitcoin-testnet.network=TESTNET
+hub.explorers.networks.bitcoin-testnet.address-url=https://blockstream.info/testnet/address/{value}
+hub.explorers.networks.bitcoin-testnet.transaction-url=https://blockstream.info/testnet/tx/{value}
+
+hub.explorers.networks.stellar.name=Stellar Expert
+hub.explorers.networks.stellar.format=xlm.transaction
+hub.explorers.networks.stellar.network=Public Global Stellar Network ; September 2015
+hub.explorers.networks.stellar.address-url=https://stellar.expert/explorer/public/account/{value}
+hub.explorers.networks.stellar.transaction-url=https://stellar.expert/explorer/public/tx/{value}
+
+hub.explorers.networks.tron.name=Tronscan
+hub.explorers.networks.tron.format=tron.transaction
+hub.explorers.networks.tron.address-url=https://tronscan.org/#/address/{value}
+hub.explorers.networks.tron.transaction-url=https://tronscan.org/#/transaction/{value}
+
+hub.explorers.networks.solana.name=Solscan
+hub.explorers.networks.solana.format=solana.transaction
+hub.explorers.networks.solana.address-url=https://solscan.io/account/{value}
+hub.explorers.networks.solana.transaction-url=https://solscan.io/tx/{value}
+
+hub.explorers.networks.xrp.name=XRPScan
+hub.explorers.networks.xrp.format=xrp.transaction
+hub.explorers.networks.xrp.address-url=https://xrpscan.com/account/{value}
+hub.explorers.networks.xrp.transaction-url=https://xrpscan.com/tx/{value}
+
+# Replace these sample authority IDs before enabling a mapping.
+# hub.explorers.authorities.my-tron-mainnet-policy=tron
+# hub.explorers.authorities.my-solana-mainnet-policy=solana
+# hub.explorers.authorities.my-xrp-mainnet-policy=xrp
