@@ -1,0 +1,3898 @@
+{
+  "ap2.mandate" : {
+    "Action" : {
+      "kind" : "Record",
+      "fields" : {
+        "index" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "kind" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Checkout" : {
+      "kind" : "Record",
+      "fields" : {
+        "content" : {
+          "kind" : "Record",
+          "fields" : {
+            "currency" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "merchant" : {
+              "kind" : "Record",
+              "fields" : {
+                "id" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "website" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Context" : {
+      "kind" : "Record",
+      "fields" : {
+        "header" : {
+          "kind" : "Record",
+          "fields" : {
+            "alg" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "typ" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "payload" : {
+          "kind" : "Record",
+          "fields" : {
+            "exp" : {
+              "kind" : "Number",
+              "defaultSource" : "0"
+            },
+            "iat" : {
+              "kind" : "Number",
+              "defaultSource" : "0"
+            },
+            "iss" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Payment" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "currency" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "instrument" : {
+          "kind" : "Record",
+          "fields" : {
+            "id" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "name" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "type" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "website" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "payee" : {
+          "kind" : "Record",
+          "fields" : {
+            "id" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "name" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "type" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "website" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Purchase" : {
+      "kind" : "Record",
+      "fields" : {
+        "checkout" : {
+          "kind" : "Record",
+          "fields" : {
+            "content" : {
+              "kind" : "Record",
+              "fields" : {
+                "currency" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "merchant" : {
+                  "kind" : "Record",
+                  "fields" : {
+                    "id" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "name" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "type" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "website" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    }
+                  },
+                  "defaultSource" : "{}"
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "kind" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "payment" : {
+          "kind" : "Record",
+          "fields" : {
+            "amount" : {
+              "kind" : "Integer",
+              "defaultSource" : "0"
+            },
+            "currency" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "instrument" : {
+              "kind" : "Record",
+              "fields" : {
+                "id" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "website" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            },
+            "payee" : {
+              "kind" : "Record",
+              "fields" : {
+                "id" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "website" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Request" : {
+      "kind" : "Record",
+      "fields" : {
+        "actionCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "allAmountsKnown" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "mode" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "protocol" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    }
+  },
+  "bitcoin.transaction" : {
+    "Effect" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "from" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "spender" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "to" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "token" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "vault" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Input" : {
+      "kind" : "Record",
+      "fields" : {
+        "coinbase" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "finalSequence" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "hasScriptSig" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "hasWitness" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "index" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "prevTxId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "prevout" : {
+          "kind" : "Record",
+          "fields" : {
+            "address" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "amount" : {
+              "kind" : "Integer",
+              "defaultSource" : "0"
+            },
+            "script" : {
+              "kind" : "Record",
+              "fields" : {
+                "address" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "dataHex" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "dataUtf8" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "hashHex" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "legacyAddress" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "pubKeyAddresses" : {
+                  "kind" : "List",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "[]"
+                },
+                "pubKeyHex" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "pubKeyHexes" : {
+                  "kind" : "List",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "[]"
+                },
+                "requiredSignatures" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Integer"
+                  },
+                  "defaultSource" : "null"
+                },
+                "scriptHex" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "spendable" : {
+                  "kind" : "Boolean",
+                  "defaultSource" : "false"
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "witnessProgramHex" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "witnessVersion" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Integer"
+                  },
+                  "defaultSource" : "null"
+                }
+              },
+              "defaultSource" : "{}"
+            },
+            "scriptPubKeyHex" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "scriptType" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "txId" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "vout" : {
+              "kind" : "Integer",
+              "defaultSource" : "0"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "rbf" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "scriptSigHex" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "sequence" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "vout" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "willSign" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "witnessPushCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    },
+    "Output" : {
+      "kind" : "Record",
+      "fields" : {
+        "address" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "dataHex" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "dataUtf8" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "index" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "script" : {
+          "kind" : "Record",
+          "fields" : {
+            "address" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "dataHex" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "dataUtf8" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "hashHex" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "legacyAddress" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "pubKeyAddresses" : {
+              "kind" : "List",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "[]"
+            },
+            "pubKeyHex" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "pubKeyHexes" : {
+              "kind" : "List",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "[]"
+            },
+            "requiredSignatures" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Integer"
+              },
+              "defaultSource" : "null"
+            },
+            "scriptHex" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "spendable" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "type" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "witnessProgramHex" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "witnessVersion" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Integer"
+              },
+              "defaultSource" : "null"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "scriptPubKeyHex" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "scriptType" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "spendable" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        }
+      }
+    },
+    "PreviousTransaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "assetDecimals" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "inputCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "lockTime" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "lockTimeType" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "network" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "outputCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "protocol" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "rbf" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "segwit" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "txId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "version" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "vsize" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "weight" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "wtxId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Sighash" : {
+      "kind" : "Record",
+      "fields" : {
+        "all" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "anyoneCanPay" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "base" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "none" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "single" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "value" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    },
+    "Signing" : {
+      "kind" : "Record",
+      "fields" : {
+        "allInputs" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "inputIndex" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "inputIndexes" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "[]"
+        },
+        "single" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        }
+      }
+    },
+    "Transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "assetDecimals" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "effects" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "asset" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "destinationTag" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "from" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "spender" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "to" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "token" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "vault" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "fee" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "inputCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "inputs" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "coinbase" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "finalSequence" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "hasScriptSig" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "hasWitness" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "index" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "prevTxId" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "prevout" : {
+                "kind" : "Record",
+                "fields" : {
+                  "address" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "amount" : {
+                    "kind" : "Integer",
+                    "defaultSource" : "0"
+                  },
+                  "script" : {
+                    "kind" : "Record",
+                    "fields" : {
+                      "address" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "dataHex" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "dataUtf8" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "hashHex" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "legacyAddress" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "pubKeyAddresses" : {
+                        "kind" : "List",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "[]"
+                      },
+                      "pubKeyHex" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "pubKeyHexes" : {
+                        "kind" : "List",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "[]"
+                      },
+                      "requiredSignatures" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Integer"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "scriptHex" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      },
+                      "spendable" : {
+                        "kind" : "Boolean",
+                        "defaultSource" : "false"
+                      },
+                      "type" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      },
+                      "witnessProgramHex" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "witnessVersion" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Integer"
+                        },
+                        "defaultSource" : "null"
+                      }
+                    },
+                    "defaultSource" : "{}"
+                  },
+                  "scriptPubKeyHex" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "scriptType" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "txId" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "vout" : {
+                    "kind" : "Integer",
+                    "defaultSource" : "0"
+                  }
+                },
+                "defaultSource" : "{}"
+              },
+              "rbf" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "scriptSigHex" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "sequence" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "vout" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "willSign" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "witnessPushCount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "lockTime" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "lockTimeType" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "network" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "outputCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "outputs" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "address" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "dataHex" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "dataUtf8" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "index" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "script" : {
+                "kind" : "Record",
+                "fields" : {
+                  "address" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "dataHex" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "dataUtf8" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "hashHex" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "legacyAddress" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "pubKeyAddresses" : {
+                    "kind" : "List",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "[]"
+                  },
+                  "pubKeyHex" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "pubKeyHexes" : {
+                    "kind" : "List",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "[]"
+                  },
+                  "requiredSignatures" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Integer"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "scriptHex" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "spendable" : {
+                    "kind" : "Boolean",
+                    "defaultSource" : "false"
+                  },
+                  "type" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "witnessProgramHex" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "witnessVersion" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Integer"
+                    },
+                    "defaultSource" : "null"
+                  }
+                },
+                "defaultSource" : "{}"
+              },
+              "scriptPubKeyHex" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "scriptType" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "spendable" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "previousTransactions" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "asset" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "assetDecimals" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "inputCount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "lockTime" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "lockTimeType" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "network" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "outputCount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "protocol" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "rbf" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "segwit" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "txId" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "version" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "vsize" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "weight" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "wtxId" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "protocol" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "rbf" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "segwit" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "sighash" : {
+          "kind" : "Record",
+          "fields" : {
+            "all" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "anyoneCanPay" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "base" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "none" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "single" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "value" : {
+              "kind" : "Integer",
+              "defaultSource" : "0"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "signing" : {
+          "kind" : "Record",
+          "fields" : {
+            "allInputs" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "inputIndex" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Integer"
+              },
+              "defaultSource" : "null"
+            },
+            "inputIndexes" : {
+              "kind" : "List",
+              "element" : {
+                "kind" : "Integer"
+              },
+              "defaultSource" : "[]"
+            },
+            "single" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "totalInput" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "totalOutput" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "txId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "version" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "vsize" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "weight" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "wtxId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    }
+  },
+  "custom" : { },
+  "evm.2612" : {
+    "Domain" : {
+      "kind" : "Record",
+      "fields" : {
+        "chainId" : {
+          "kind" : "Integer"
+        },
+        "name" : {
+          "kind" : "Text"
+        },
+        "verifyingContract" : {
+          "kind" : "Text"
+        },
+        "version" : {
+          "kind" : "Text"
+        }
+      }
+    }
+  },
+  "evm.3009" : {
+    "Domain" : {
+      "kind" : "Record",
+      "fields" : {
+        "chainId" : {
+          "kind" : "Integer"
+        },
+        "name" : {
+          "kind" : "Text"
+        },
+        "verifyingContract" : {
+          "kind" : "Text"
+        },
+        "version" : {
+          "kind" : "Text"
+        }
+      }
+    },
+    "Transfer" : {
+      "kind" : "Record",
+      "fields" : {
+        "from" : {
+          "kind" : "Text"
+        },
+        "to" : {
+          "kind" : "Text"
+        },
+        "validAfter" : {
+          "kind" : "Integer"
+        },
+        "validBefore" : {
+          "kind" : "Integer"
+        },
+        "value" : {
+          "kind" : "Integer"
+        }
+      }
+    }
+  },
+  "evm.7702" : { },
+  "evm.transaction" : {
+    "Call" : {
+      "kind" : "Record",
+      "fields" : {
+        "arguments" : {
+          "kind" : "Record",
+          "fields" : { },
+          "defaultSource" : "{}"
+        },
+        "contract" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "function" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "signature" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Effect" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "from" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "spender" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "to" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "token" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "vault" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "chainId" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "data" : {
+          "kind" : "Bytes"
+        },
+        "gasLimit" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "gasPrice" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "maxFeePerGas" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "maxPriorityFeePerGas" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "nonce" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "selector" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "to" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "value" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    }
+  },
+  "mcintent.mandate" : {
+    "Action" : {
+      "kind" : "Record",
+      "fields" : {
+        "index" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "kind" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Checkout" : {
+      "kind" : "Record",
+      "fields" : {
+        "content" : {
+          "kind" : "Record",
+          "fields" : {
+            "currency" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "merchant" : {
+              "kind" : "Record",
+              "fields" : {
+                "id" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "website" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Context" : {
+      "kind" : "Record",
+      "fields" : {
+        "header" : {
+          "kind" : "Record",
+          "fields" : {
+            "alg" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "typ" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "payload" : {
+          "kind" : "Record",
+          "fields" : {
+            "exp" : {
+              "kind" : "Number",
+              "defaultSource" : "0"
+            },
+            "iat" : {
+              "kind" : "Number",
+              "defaultSource" : "0"
+            },
+            "iss" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Payment" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "currency" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "instrument" : {
+          "kind" : "Record",
+          "fields" : {
+            "id" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "name" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "type" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "website" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "payee" : {
+          "kind" : "Record",
+          "fields" : {
+            "id" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "name" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "type" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "website" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Purchase" : {
+      "kind" : "Record",
+      "fields" : {
+        "checkout" : {
+          "kind" : "Record",
+          "fields" : {
+            "content" : {
+              "kind" : "Record",
+              "fields" : {
+                "currency" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "merchant" : {
+                  "kind" : "Record",
+                  "fields" : {
+                    "id" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "name" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "type" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "website" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    }
+                  },
+                  "defaultSource" : "{}"
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "kind" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "payment" : {
+          "kind" : "Record",
+          "fields" : {
+            "amount" : {
+              "kind" : "Integer",
+              "defaultSource" : "0"
+            },
+            "currency" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "instrument" : {
+              "kind" : "Record",
+              "fields" : {
+                "id" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "website" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            },
+            "payee" : {
+              "kind" : "Record",
+              "fields" : {
+                "id" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "type" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "website" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Request" : {
+      "kind" : "Record",
+      "fields" : {
+        "actionCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "allAmountsKnown" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "mode" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "protocol" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    }
+  },
+  "solana.transaction" : {
+    "Effect" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "from" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "spender" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "to" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "token" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "vault" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Instruction" : {
+      "kind" : "Record",
+      "fields" : {
+        "accounts" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "address" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "signer" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "writable" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "call" : {
+          "kind" : "Record",
+          "fields" : {
+            "arguments" : {
+              "kind" : "Record",
+              "fields" : {
+                "account" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "amount" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Integer"
+                  },
+                  "defaultSource" : "null"
+                },
+                "authority" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "data" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "decimals" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Integer"
+                  },
+                  "defaultSource" : "null"
+                },
+                "destinationAccount" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "from" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "microLamports" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Integer"
+                  },
+                  "defaultSource" : "null"
+                },
+                "mint" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "owner" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "payer" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "sourceAccount" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "to" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "null"
+                },
+                "units" : {
+                  "kind" : "Optional",
+                  "element" : {
+                    "kind" : "Integer"
+                  },
+                  "defaultSource" : "null"
+                }
+              },
+              "defaultSource" : "{}"
+            },
+            "kind" : {
+              "kind" : "Text",
+              "defaultSource" : "\"\""
+            },
+            "method" : {
+              "kind" : "Record",
+              "fields" : {
+                "address" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "argumentNames" : {
+                  "kind" : "List",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "[]"
+                },
+                "argumentTypes" : {
+                  "kind" : "List",
+                  "element" : {
+                    "kind" : "Text"
+                  },
+                  "defaultSource" : "[]"
+                },
+                "kind" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "name" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "protocol" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                },
+                "signature" : {
+                  "kind" : "Text",
+                  "defaultSource" : "\"\""
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "dataHex" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "programId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "computeUnitLimit" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "computeUnitPrice" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "effects" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "asset" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "destinationTag" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "from" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "spender" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "to" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "token" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "vault" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "feePayer" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "instructions" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "accounts" : {
+                "kind" : "List",
+                "element" : {
+                  "kind" : "Record",
+                  "fields" : {
+                    "address" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "signer" : {
+                      "kind" : "Boolean",
+                      "defaultSource" : "false"
+                    },
+                    "writable" : {
+                      "kind" : "Boolean",
+                      "defaultSource" : "false"
+                    }
+                  }
+                },
+                "defaultSource" : "[]"
+              },
+              "call" : {
+                "kind" : "Record",
+                "fields" : {
+                  "arguments" : {
+                    "kind" : "Record",
+                    "fields" : {
+                      "account" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "amount" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Integer"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "authority" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "data" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "decimals" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Integer"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "destinationAccount" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "from" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "microLamports" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Integer"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "mint" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "owner" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "payer" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "sourceAccount" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "to" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "null"
+                      },
+                      "units" : {
+                        "kind" : "Optional",
+                        "element" : {
+                          "kind" : "Integer"
+                        },
+                        "defaultSource" : "null"
+                      }
+                    },
+                    "defaultSource" : "{}"
+                  },
+                  "kind" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "method" : {
+                    "kind" : "Record",
+                    "fields" : {
+                      "address" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      },
+                      "argumentNames" : {
+                        "kind" : "List",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "[]"
+                      },
+                      "argumentTypes" : {
+                        "kind" : "List",
+                        "element" : {
+                          "kind" : "Text"
+                        },
+                        "defaultSource" : "[]"
+                      },
+                      "kind" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      },
+                      "name" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      },
+                      "protocol" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      },
+                      "signature" : {
+                        "kind" : "Text",
+                        "defaultSource" : "\"\""
+                      }
+                    },
+                    "defaultSource" : "{}"
+                  }
+                },
+                "defaultSource" : "{}"
+              },
+              "dataHex" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "programId" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "recentBlockhash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "requiredSignatures" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "version" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    }
+  },
+  "tron.transaction" : {
+    "Contract" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "call" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "arguments" : {
+                "kind" : "Record",
+                "fields" : {
+                  "amount" : {
+                    "kind" : "Integer",
+                    "defaultSource" : "0"
+                  },
+                  "from" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "spender" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  },
+                  "to" : {
+                    "kind" : "Optional",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "null"
+                  }
+                },
+                "defaultSource" : "{}"
+              },
+              "kind" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "method" : {
+                "kind" : "Record",
+                "fields" : {
+                  "address" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "argumentNames" : {
+                    "kind" : "List",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "[]"
+                  },
+                  "argumentTypes" : {
+                    "kind" : "List",
+                    "element" : {
+                      "kind" : "Text"
+                    },
+                    "defaultSource" : "[]"
+                  },
+                  "kind" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "name" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "protocol" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  },
+                  "signature" : {
+                    "kind" : "Text",
+                    "defaultSource" : "\"\""
+                  }
+                },
+                "defaultSource" : "{}"
+              }
+            }
+          },
+          "defaultSource" : "null"
+        },
+        "contract" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "contractName" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "data" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "function" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "owner" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "permissionId" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "provider" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "selector" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "to" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Effect" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "from" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "spender" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "to" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "token" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "vault" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "contracts" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "call" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Record",
+                  "fields" : {
+                    "arguments" : {
+                      "kind" : "Record",
+                      "fields" : {
+                        "amount" : {
+                          "kind" : "Integer",
+                          "defaultSource" : "0"
+                        },
+                        "from" : {
+                          "kind" : "Optional",
+                          "element" : {
+                            "kind" : "Text"
+                          },
+                          "defaultSource" : "null"
+                        },
+                        "spender" : {
+                          "kind" : "Optional",
+                          "element" : {
+                            "kind" : "Text"
+                          },
+                          "defaultSource" : "null"
+                        },
+                        "to" : {
+                          "kind" : "Optional",
+                          "element" : {
+                            "kind" : "Text"
+                          },
+                          "defaultSource" : "null"
+                        }
+                      },
+                      "defaultSource" : "{}"
+                    },
+                    "kind" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    },
+                    "method" : {
+                      "kind" : "Record",
+                      "fields" : {
+                        "address" : {
+                          "kind" : "Text",
+                          "defaultSource" : "\"\""
+                        },
+                        "argumentNames" : {
+                          "kind" : "List",
+                          "element" : {
+                            "kind" : "Text"
+                          },
+                          "defaultSource" : "[]"
+                        },
+                        "argumentTypes" : {
+                          "kind" : "List",
+                          "element" : {
+                            "kind" : "Text"
+                          },
+                          "defaultSource" : "[]"
+                        },
+                        "kind" : {
+                          "kind" : "Text",
+                          "defaultSource" : "\"\""
+                        },
+                        "name" : {
+                          "kind" : "Text",
+                          "defaultSource" : "\"\""
+                        },
+                        "protocol" : {
+                          "kind" : "Text",
+                          "defaultSource" : "\"\""
+                        },
+                        "signature" : {
+                          "kind" : "Text",
+                          "defaultSource" : "\"\""
+                        }
+                      },
+                      "defaultSource" : "{}"
+                    }
+                  }
+                },
+                "defaultSource" : "null"
+              },
+              "contract" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "contractName" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "data" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "function" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "owner" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "permissionId" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "provider" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "selector" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "to" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "effects" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "asset" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "destinationTag" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "from" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "spender" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "to" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "token" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "vault" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "expiration" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "feeLimit" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "hash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "memoHex" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "refBlockBytes" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "refBlockHash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "timestamp" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    }
+  },
+  "x509.tbs-certificate" : {
+    "Certificate" : {
+      "kind" : "Record",
+      "fields" : {
+        "encodedDerHex" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "encodedSha256" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "extensions" : {
+          "kind" : "Record",
+          "fields" : {
+            "basicConstraints" : {
+              "kind" : "Record",
+              "fields" : {
+                "cA" : {
+                  "kind" : "Boolean",
+                  "defaultSource" : "false"
+                },
+                "present" : {
+                  "kind" : "Boolean",
+                  "defaultSource" : "false"
+                }
+              },
+              "defaultSource" : "{}"
+            },
+            "extKeyUsage" : {
+              "kind" : "Record",
+              "fields" : {
+                "serverAuth" : {
+                  "kind" : "Boolean",
+                  "defaultSource" : "false"
+                }
+              },
+              "defaultSource" : "{}"
+            },
+            "keyUsage" : {
+              "kind" : "Record",
+              "fields" : {
+                "digitalSignature" : {
+                  "kind" : "Boolean",
+                  "defaultSource" : "false"
+                }
+              },
+              "defaultSource" : "{}"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "issuer" : {
+          "kind" : "Record",
+          "fields" : {
+            "commonName" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "country" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "distinguishedName" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "organization" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "issuerUniqueID" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Boolean"
+          },
+          "defaultSource" : "[]"
+        },
+        "serialNumber" : {
+          "kind" : "Record",
+          "fields" : {
+            "decimal" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "hex" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "value" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Integer"
+              },
+              "defaultSource" : "null"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "signature" : {
+          "kind" : "Record",
+          "fields" : {
+            "algorithm" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "oid" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "subject" : {
+          "kind" : "Record",
+          "fields" : {
+            "commonName" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "country" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "distinguishedName" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            },
+            "organization" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Text"
+              },
+              "defaultSource" : "null"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "subjectPublicKeyInfo" : {
+          "kind" : "Record",
+          "fields" : { },
+          "defaultSource" : "{}"
+        },
+        "subjectUniqueID" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Boolean"
+          },
+          "defaultSource" : "[]"
+        },
+        "validity" : {
+          "kind" : "Record",
+          "fields" : {
+            "notAfter" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Time"
+              },
+              "defaultSource" : "null"
+            },
+            "notBefore" : {
+              "kind" : "Optional",
+              "element" : {
+                "kind" : "Time"
+              },
+              "defaultSource" : "null"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "version" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    },
+    "Extensions" : {
+      "kind" : "Record",
+      "fields" : {
+        "basicConstraints" : {
+          "kind" : "Record",
+          "fields" : {
+            "cA" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            },
+            "present" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "extKeyUsage" : {
+          "kind" : "Record",
+          "fields" : {
+            "serverAuth" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            }
+          },
+          "defaultSource" : "{}"
+        },
+        "keyUsage" : {
+          "kind" : "Record",
+          "fields" : {
+            "digitalSignature" : {
+              "kind" : "Boolean",
+              "defaultSource" : "false"
+            }
+          },
+          "defaultSource" : "{}"
+        }
+      }
+    },
+    "Issuer" : {
+      "kind" : "Record",
+      "fields" : {
+        "commonName" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "country" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "distinguishedName" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "organization" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        }
+      }
+    },
+    "SerialNumber" : {
+      "kind" : "Record",
+      "fields" : {
+        "decimal" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "hex" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "value" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        }
+      }
+    },
+    "Signature" : {
+      "kind" : "Record",
+      "fields" : {
+        "algorithm" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "oid" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        }
+      }
+    },
+    "Subject" : {
+      "kind" : "Record",
+      "fields" : {
+        "commonName" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "country" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "distinguishedName" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "organization" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        }
+      }
+    },
+    "SubjectPublicKeyInfo" : {
+      "kind" : "Record",
+      "fields" : { }
+    },
+    "Validity" : {
+      "kind" : "Record",
+      "fields" : {
+        "notAfter" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Time"
+          },
+          "defaultSource" : "null"
+        },
+        "notBefore" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Time"
+          },
+          "defaultSource" : "null"
+        }
+      }
+    }
+  },
+  "xlm.transaction" : {
+    "Effect" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "fee" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "feeSource" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "feeSourceAccount" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "from" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "fromAccount" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "fromMuxedId" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "operationIndex" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "to" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "toAccount" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "toMuxedId" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Inner" : {
+      "kind" : "Record",
+      "fields" : {
+        "fee" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "hash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "signatureCount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    },
+    "Operation" : {
+      "kind" : "Record",
+      "fields" : {
+        "explicitSource" : {
+          "kind" : "Boolean",
+          "defaultSource" : "false"
+        },
+        "index" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "source" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "sourceAccount" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "transfer" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "fee" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "feeSource" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "feeSourceAccount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "from" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "fromAccount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "fromMuxedId" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "operationIndex" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "to" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "toAccount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "toMuxedId" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "null"
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "effects" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "fee" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "feeSource" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "feeSourceAccount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "from" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "fromAccount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "fromMuxedId" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "operationIndex" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "to" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "toAccount" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Text"
+                },
+                "defaultSource" : "null"
+              },
+              "toMuxedId" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "envelopeXdr" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "fee" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "feeSource" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "feeSourceAccount" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "hash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "inner" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "fee" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "hash" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "signatureCount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              }
+            }
+          },
+          "defaultSource" : "null"
+        },
+        "networkId" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "operations" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "explicitSource" : {
+                "kind" : "Boolean",
+                "defaultSource" : "false"
+              },
+              "index" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "source" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "sourceAccount" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "transfer" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Record",
+                  "fields" : {
+                    "amount" : {
+                      "kind" : "Integer",
+                      "defaultSource" : "0"
+                    },
+                    "fee" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Integer"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "feeSource" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Text"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "feeSourceAccount" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Text"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "from" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Text"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "fromAccount" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Text"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "fromMuxedId" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Integer"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "operationIndex" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Integer"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "to" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Text"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "toAccount" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Text"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "toMuxedId" : {
+                      "kind" : "Optional",
+                      "element" : {
+                        "kind" : "Integer"
+                      },
+                      "defaultSource" : "null"
+                    },
+                    "type" : {
+                      "kind" : "Text",
+                      "defaultSource" : "\"\""
+                    }
+                  }
+                },
+                "defaultSource" : "null"
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "sequence" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "source" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "sourceAccount" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    }
+  },
+  "xrp.transaction" : {
+    "Effect" : {
+      "kind" : "Record",
+      "fields" : {
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "asset" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "from" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "spender" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "to" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "token" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "vault" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    },
+    "Payment" : {
+      "kind" : "Record",
+      "fields" : {
+        "account" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "amount" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "destination" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "fee" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "flags" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "lastLedgerSequence" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "sequence" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "sourceTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        }
+      }
+    },
+    "Transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "account" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "amount" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "destination" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "destinationTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "effects" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "asset" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "destinationTag" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "from" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "spender" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "to" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "token" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "type" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "vault" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "fee" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "flags" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "lastLedgerSequence" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "payments" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Record",
+            "fields" : {
+              "account" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "amount" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "destination" : {
+                "kind" : "Text",
+                "defaultSource" : "\"\""
+              },
+              "destinationTag" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "fee" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "flags" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "lastLedgerSequence" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              },
+              "sequence" : {
+                "kind" : "Integer",
+                "defaultSource" : "0"
+              },
+              "sourceTag" : {
+                "kind" : "Optional",
+                "element" : {
+                  "kind" : "Integer"
+                },
+                "defaultSource" : "null"
+              }
+            }
+          },
+          "defaultSource" : "[]"
+        },
+        "sequence" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "signingPublicKey" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "sourceTag" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          },
+          "defaultSource" : "null"
+        },
+        "type" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "evm.transaction" : {
+    "transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "chainId" : {
+          "kind" : "Integer"
+        },
+        "data" : {
+          "kind" : "Bytes"
+        },
+        "gasLimit" : {
+          "kind" : "Integer"
+        },
+        "gasPrice" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          }
+        },
+        "maxFeePerGas" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          }
+        },
+        "maxPriorityFeePerGas" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Integer"
+          }
+        },
+        "nonce" : {
+          "kind" : "Integer"
+        },
+        "selector" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          }
+        },
+        "to" : {
+          "kind" : "Text"
+        },
+        "type" : {
+          "kind" : "Text"
+        },
+        "value" : {
+          "kind" : "Integer"
+        }
+      }
+    }
+  },
+  "tron.transaction" : {
+    "transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "callTokenValue" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "callValue" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "contract" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "expiration" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "feeLimit" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "hash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "memoHex" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "owner" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "refBlockBytes" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "refBlockHash" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "refBlockNum" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "timestamp" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "tokenId" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        }
+      }
+    }
+  },
+  "solana.transaction" : {
+    "transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "feePayer" : {
+          "kind" : "Text"
+        },
+        "instructionCount" : {
+          "kind" : "Integer"
+        },
+        "recentBlockhash" : {
+          "kind" : "Text"
+        },
+        "requiredSignatures" : {
+          "kind" : "Integer"
+        },
+        "version" : {
+          "kind" : "Text"
+        }
+      }
+    }
+  },
+  "xlm.transaction" : {
+    "transaction" : {
+      "kind" : "Record",
+      "fields" : {
+        "fee" : {
+          "kind" : "Integer"
+        },
+        "feeSource" : {
+          "kind" : "Text"
+        },
+        "feeSourceAccount" : {
+          "kind" : "Text"
+        },
+        "hasTimeBounds" : {
+          "kind" : "Boolean"
+        },
+        "hash" : {
+          "kind" : "Text"
+        },
+        "maxTime" : {
+          "kind" : "Integer"
+        },
+        "minTime" : {
+          "kind" : "Integer"
+        },
+        "networkId" : {
+          "kind" : "Text"
+        },
+        "operationCount" : {
+          "kind" : "Integer"
+        },
+        "sequence" : {
+          "kind" : "Integer"
+        },
+        "source" : {
+          "kind" : "Text"
+        },
+        "sourceAccount" : {
+          "kind" : "Text"
+        },
+        "type" : {
+          "kind" : "Text"
+        }
+      }
+    }
+  }
+}
