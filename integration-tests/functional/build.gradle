@@ -1,0 +1,21 @@
+plugins { id 'org.jetbrains.kotlin.jvm' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation testFixtures(project(':integration-tests'))
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+kotlin { jvmToolchain(25) }
+
+test {
+    dependsOn rootProject.tasks.named('quarkusBuild')
+    useJUnitPlatform()
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+    maxParallelForks = 1
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'false'
+    systemProperty 'hub.application.jar', rootProject.layout.buildDirectory.file('quarkus-app/quarkus-run.jar').get().asFile.absolutePath
+    testLogging { exceptionFormat = 'full' }
+}

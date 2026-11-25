@@ -1,0 +1,18 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'java-test-fixtures'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    testFixturesApi enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    testFixturesApi 'com.fasterxml.jackson.core:jackson-databind'
+    testFixturesApi 'org.junit.jupiter:junit-jupiter'
+    testFixturesApi 'org.testcontainers:testcontainers-postgresql'
+    testFixturesApi 'org.postgresql:postgresql'
+    testFixturesApi 'org.jooq:jooq:3.21.9'
+    testFixturesRuntimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+}
+
+kotlin { jvmToolchain(25) }

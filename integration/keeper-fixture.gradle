@@ -1,0 +1,44 @@
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+
+def scriptFile = gradle.startParameter.initScripts.find { it.name == 'keeper-fixture.gradle' }
+if (scriptFile == null) {
+    throw new GradleException('Cannot locate keeper-fixture.gradle')
+}
+def fixtureSource = new File(scriptFile.parentFile, 'src')
+
+gradle.projectsEvaluated {
+    def fixtureProject = gradle.rootProject.findProject(':integration-tests:functional')
+    if (fixtureProject == null) return
+    def fixture = fixtureProject.sourceSets.create('hubFixture') {
+        java.srcDir(fixtureSource)
+        compileClasspath += fixtureProject.configurations.testRuntimeClasspath
+        runtimeClasspath += fixtureProject.configurations.testRuntimeClasspath
+    }
+
+    fixtureProject.kotlin.sourceSets.getByName('hubFixture').kotlin.srcDir(fixtureSource)
+
+    fixtureProject.tasks.named(fixture.compileJavaTaskName, JavaCompile) {
+        javaCompiler = fixtureProject.javaToolchains.compilerFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+        options.release = 25
+    }
+
+    fixtureProject.tasks.register('hubKeeperFixture', JavaExec) {
+        group = 'verification'
+        description = 'Starts the existing real Keeper mandate fixture for Hub integration tests.'
+        dependsOn(fixture.classesTaskName)
+        classpath = fixture.runtimeClasspath
+        mainClass = 'org.exploit.tkeeper.hub.util.fixture.KeeperFixtureLauncher'
+        javaLauncher = fixtureProject.javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+        standardInput = System.in
+
+        def descriptor = fixtureProject.findProperty('hubKeeperFixtureDescriptor') ?: System.getenv('HUB_KEEPER_FIXTURE')
+        if (descriptor != null) {
+            args(descriptor.toString())
+        }
+    }
+}
