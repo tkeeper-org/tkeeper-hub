@@ -1,0 +1,8 @@
+{
+  "name": "jwt-decode",
+  "version": "4.0.0-hub.1",
+  "private": true,
+  "type": "module",
+  "description": "Hub-owned JSON segment decoder for oidc-client-ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "tkeeper-hub-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || ^24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build": "\"$npm_node_execpath\" config/build.mjs",
+    "check:edict": "node ../scripts/sync-edict.mjs --check && node ../scripts/sync-edict-templates.mjs --check && node ../scripts/sync-edict-guides.mjs --check && node --experimental-strip-types --test tests/edict-language.test.mjs tests/edict-editor.test.mjs tests/edict-flow.test.mjs tests/edict-instructions.test.mjs tests/edict-functions.test.mjs",
+    "start": "node server.mjs",
+    "check:ui": "node --experimental-strip-types --test tests/*render.test.mjs tests/policy-navigation.test.mjs tests/policy-function-form.test.mjs tests/policy-rule-builder.test.mjs tests/policy-rule-roundtrip.test.mjs tests/policy-explain.test.mjs",
+    "check:dependencies": "node config/check-dependencies.mjs",
+    "review:dependencies": "node config/review-dependencies.mjs",
+    "review:runtime": "\"$npm_node_execpath\" config/build.mjs --review-policy",
+    "package": "\"$npm_node_execpath\" config/build.mjs --package"
+  },
+  "dependencies": {
+    "antlr4": "4.13.2",
+    "jwt-decode": "file:vendor/jwt-decode",
+    "oidc-client-ts": "3.5.0",
+    "preact": "11.0.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@lavamoat/webpack": "3.0.1",
+    "jsdom": "27.4.0",
+    "preact-render-to-string": "6.8.0",
+    "spring-easing": "2.3.3",
+    "typescript": "6.0.3",
+    "vite": "8.3.4",
+    "webpack": "5.107.2"
+  },
+  "overrides": {
+    "jwt-decode": "$jwt-decode",
+    "schema-utils": "4.3.3"
+  }
+}
