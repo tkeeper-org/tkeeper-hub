@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="postgresql/001-operation-storage.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/002-policy-storage.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/003-approver-invitations.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/004-approval-collection.sql" relativeToChangelogFile="true"/>
+</databaseChangeLog>
