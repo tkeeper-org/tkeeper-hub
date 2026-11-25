@@ -1,0 +1,438 @@
+{
+  "evm.7702": {
+    "type": "object",
+    "properties": {
+      "authorization": {
+        "type": "object",
+        "properties": {
+          "chainId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              }
+            ]
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "nonce": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 18446744073709551614
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "chainId",
+          "address",
+          "nonce"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "authorization"
+    ],
+    "additionalProperties": false
+  },
+  "evm.2612": {
+    "type": "object",
+    "properties": {
+      "permit": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "chainId": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "verifyingContract": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "chainId",
+              "verifyingContract"
+            ],
+            "additionalProperties": false
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "spender": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              }
+            ]
+          },
+          "nonce": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              }
+            ]
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "owner",
+          "spender",
+          "value",
+          "nonce",
+          "deadline"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "permit"
+    ],
+    "additionalProperties": false
+  },
+  "evm.3009": {
+    "type": "object",
+    "properties": {
+      "authorization": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "const": "transferWithAuthorization"
+              },
+              "domain": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "chainId": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,77})$"
+                      }
+                    ]
+                  },
+                  "verifyingContract": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "version",
+                  "chainId",
+                  "verifyingContract"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "validAfter": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "validBefore": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{64}$"
+              }
+            },
+            "required": [
+              "operation",
+              "domain",
+              "from",
+              "to",
+              "value",
+              "validAfter",
+              "validBefore",
+              "nonce"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "const": "receiveWithAuthorization"
+              },
+              "domain": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "chainId": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,77})$"
+                      }
+                    ]
+                  },
+                  "verifyingContract": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "version",
+                  "chainId",
+                  "verifyingContract"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "validAfter": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "validBefore": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ]
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{64}$"
+              }
+            },
+            "required": [
+              "operation",
+              "domain",
+              "from",
+              "to",
+              "value",
+              "validAfter",
+              "validBefore",
+              "nonce"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "const": "cancelAuthorization"
+              },
+              "domain": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "chainId": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,77})$"
+                      }
+                    ]
+                  },
+                  "verifyingContract": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "version",
+                  "chainId",
+                  "verifyingContract"
+                ],
+                "additionalProperties": false
+              },
+              "authorizer": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{64}$"
+              }
+            },
+            "required": [
+              "operation",
+              "domain",
+              "authorizer",
+              "nonce"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "authorization"
+    ],
+    "additionalProperties": false
+  }
+}
