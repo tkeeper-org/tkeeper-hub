@@ -1,0 +1,24 @@
+language "edict-v1"
+
+authority "typed-purchase" {
+    intent = "custom"
+    version = "1"
+    title = "Purchase limit"
+
+    input request {
+        recipient: Text
+        currency: Text
+        amount: Number
+        urgent: Boolean = false
+    }
+
+    policy "purchase-limit" {
+        deny "urgent-purchase" if (request.urgent)
+        allow "office-purchase" when {
+            request.recipient == "office-shop"
+            request.currency == "USD"
+            request.amount > 0
+            request.amount <= 100.00
+        }
+    }
+}

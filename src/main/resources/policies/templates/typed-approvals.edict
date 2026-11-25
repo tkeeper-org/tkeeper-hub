@@ -1,0 +1,37 @@
+language "edict-v1"
+
+authority "typed-approvals" {
+    intent = "custom"
+    version = "1"
+    title = "Purchase with approval"
+
+    input request {
+        recipient: Text
+        currency: Text
+        amount: Number
+        urgent: Boolean = false
+    }
+
+    approver manager {
+        type = "public-key"
+        id = "manager"
+        algorithm = "ED25519"
+        publicKey64 = "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="
+    }
+
+    policy "purchase-limit" {
+        deny "urgent-purchase" if (request.urgent)
+        require manager when {
+            request.recipient == "office-shop"
+            request.currency == "USD"
+            request.amount > 30.00
+            request.amount <= 100.00
+        }
+        allow "office-purchase" when {
+            request.recipient == "office-shop"
+            request.currency == "USD"
+            request.amount > 0
+            request.amount <= 100.00
+        }
+    }
+}

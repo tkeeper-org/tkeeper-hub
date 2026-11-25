@@ -1,0 +1,23 @@
+language "edict-v1"
+
+authority "tron-contract" {
+    intent = "tron.transaction"
+    version = "1"
+
+    contract token: tron {
+        address = "TD5gsCwxykWsLN9aPrq2TAfNjByuZKYp4E"
+        fn transfer(to: address, amount: uint256)
+    }
+
+    policy "token-transfer" {
+        allow when {
+            transaction.feeLimit <= 30000000
+            transaction.callValue == 0
+            transaction.callTokenValue == 0
+            transaction.tokenId == 0
+            tron.addressEquals(token.transfer.to, "413333333333333333333333333333333333333333")
+            token.transfer.amount > 0
+            token.transfer.amount <= 100000000
+        }
+    }
+}

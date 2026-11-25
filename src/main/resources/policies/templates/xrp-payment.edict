@@ -1,0 +1,23 @@
+language "edict-v1"
+
+authority "xrp-payment" {
+    intent = "xrp.transaction"
+    version = "1"
+
+    let recipient = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+
+    fn permittedPayment(tx: Transaction): Boolean {
+        return (tx.type == "payment"
+            and tx.lastLedgerSequence != null
+            and tx.fee <= 12
+            and tx.destination == recipient
+            and tx.destinationTag == 0
+            and tx.amount != null
+            and tx.amount > 0
+            and tx.amount <= 100)
+    }
+
+    policy "xrp-native-payment" {
+        allow "small-payment" if (permittedPayment(transaction))
+    }
+}

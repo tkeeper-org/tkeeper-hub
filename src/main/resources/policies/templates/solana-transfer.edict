@@ -1,0 +1,29 @@
+language "edict-v1"
+
+authority "solana-transfer" {
+    intent = "solana.transaction"
+    version = "1"
+
+    let recipient = "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR"
+
+    fn permittedInstruction(item: Instruction): Boolean {
+        if (item.type in ["compute.limit", "compute.price", "memo"]) {
+            return true
+        }
+        return (item.type == "system.transfer"
+            and item.call.arguments.to == recipient
+            and item.call.arguments.amount != null
+            and item.call.arguments.amount > 0
+            and item.call.arguments.amount <= 100)
+    }
+
+    fn permittedTransaction(tx: Transaction): Boolean {
+        return (tx.requiredSignatures == 1
+            and tx.instructions.count(item -> item.type == "system.transfer") == 1
+            and tx.instructions.all(item -> permittedInstruction(item)))
+    }
+
+    policy "solana-native-transfer" {
+        allow "small-transfer" if (permittedTransaction(transaction))
+    }
+}

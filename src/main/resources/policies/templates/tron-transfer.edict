@@ -1,0 +1,27 @@
+language "edict-v1"
+
+authority "tron-transfer" {
+    intent = "tron.transaction"
+    version = "1"
+    description = "Sign a TRON native transfer of up to 100 TRX to the configured recipient."
+
+    let recipient = "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb"
+
+    fn permittedTransfer(item: Contract): Boolean {
+        return (item.type == "TransferContract"
+            and item.to == recipient
+            and item.amount != null
+            and item.amount > 0
+            and item.amount <= 100000000)
+    }
+
+    fn permittedTransaction(tx: Transaction): Boolean {
+        return (tx.feeLimit <= 30000000
+            and tx.contracts.count() == 1
+            and tx.contracts.all(item -> permittedTransfer(item)))
+    }
+
+    policy "tron-native-transfer" {
+        allow "small-transfer" if (permittedTransaction(transaction))
+    }
+}

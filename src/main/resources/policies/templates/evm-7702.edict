@@ -1,0 +1,15 @@
+authority "evm-7702" {
+    intent = "evm.7702"
+    version = "1"
+
+    config {
+        chainId = 1
+    }
+
+    policy "delegate" {
+        allow when {
+            address == "0xcccccccccccccccccccccccccccccccccccccccc"
+            nonce <= 7
+        }
+    }
+}
