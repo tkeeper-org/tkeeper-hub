@@ -144,7 +144,7 @@ export async function secureBuild(root = ROOT, { reviewPolicy = false } = {}) {
   }
 }
 
-async function checkBuildInputs(root) {
+export async function checkBuildInputs(root) {
   const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
   const approved = JSON.parse(await readFile(join(root, 'config/dependency-files.json'), 'utf8'));
@@ -195,6 +195,7 @@ async function isolatedCommand(root, staging, build, reviewPolicy) {
     realpathSync(process.execPath),
     join(build.workspace, 'frontend/config/build-worker.mjs'),
     build.privateFile,
+    build.output,
     ...(reviewPolicy ? ['--review-policy'] : [])
   ];
 
@@ -234,14 +235,14 @@ async function publishPolicyReview(root, temporary) {
   process.stdout.write(`Review the candidate against policy.json before accepting it: ${candidate}\n`);
 }
 
-function checkBrowserRuntime(root, { temporary, output }) {
+export function checkBrowserRuntime(root, { temporary, output, probe = join(temporary, 'runtime-probe/out/probe.js') }) {
   const result = spawnSync(process.execPath, ['--test', join(root, 'tests/vendor.browser.mjs')], {
     cwd: root,
     env: {
       ...buildEnvironment(temporary),
       ...(process.env.CHROME_BIN ? { CHROME_BIN: process.env.CHROME_BIN } : {}),
       HUB_BROWSER_DIST: output,
-      HUB_BROWSER_PROBE: join(temporary, 'runtime-probe/out/probe.js')
+      HUB_BROWSER_PROBE: probe
     },
     stdio: 'inherit'
   });

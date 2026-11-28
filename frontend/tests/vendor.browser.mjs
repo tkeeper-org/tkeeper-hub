@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { readFile, readdir, writeFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, readdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFrontendServer } from '../server.mjs';
 import { browser } from './support/browser.mjs';
@@ -74,6 +75,10 @@ test(
   'production runtime renders, parses and redirects to OIDC under CSP and lockdown',
   { timeout: 30_000 },
   async (t) => {
+    const dist = await mkdtemp(join(tmpdir(), 'hub-browser-dist-'));
+    t.after(() => rm(dist, { recursive: true, force: true }));
+    await cp(process.env.HUB_BROWSER_DIST ?? new URL('../dist/', import.meta.url), dist, { recursive: true });
+
     let authorizations = 0;
 
     const issuer = await listen(
@@ -102,7 +107,7 @@ test(
     );
     const origin = await listen(
       t,
-      createFrontendServer({ backend: issuer, issuer, dist: process.env.HUB_BROWSER_DIST })
+      createFrontendServer({ backend: issuer, issuer, dist })
     );
     const open = await browser(t);
     const page = await open(origin + '/auth/signed-out');
@@ -157,9 +162,7 @@ test(
 
     assert.ok(requests.every((url) => new URL(url).origin === origin || new URL(url).origin === issuer));
 
-    const assets = process.env.HUB_BROWSER_DIST
-      ? process.env.HUB_BROWSER_DIST + '/assets'
-      : new URL('../dist/assets/', import.meta.url);
+    const assets = join(dist, 'assets');
     const worker = (await readdir(assets)).find((name) => /^worker-.*\.worker\.js$/.test(name));
 
     assert.ok(worker, 'The Edict worker must be emitted.');
@@ -174,16 +177,11 @@ test(
 
     assert.equal(analysis.id, 'worker-fixture');
 
-    const networkProbe = process.env.HUB_BROWSER_DIST
-      ? join(process.env.HUB_BROWSER_DIST, 'assets/network-probe.worker.js')
-      : new URL('../dist/assets/network-probe.worker.js', import.meta.url);
-
-    try {
-      await writeFile(
-        networkProbe,
-        `self.onmessage = () => fetch('/auth/config').then(() => postMessage(false), () => postMessage(true));`
-      );
-      const blocked = await page.evaluate(`new Promise((resolve, reject) => {
+    await writeFile(
+      join(assets, 'network-probe.worker.js'),
+      `self.onmessage = () => fetch('/auth/config').then(() => postMessage(false), () => postMessage(true));`
+    );
+    const blocked = await page.evaluate(`new Promise((resolve, reject) => {
       const worker = new Worker('/assets/network-probe.worker.js');
       const timer = setTimeout(() => { worker.terminate(); reject(new Error('Network probe timed out')); }, 3000);
       worker.onmessage = event => { clearTimeout(timer); worker.terminate(); resolve(event.data); };
@@ -191,10 +189,7 @@ test(
       worker.postMessage('probe');
     })`);
 
-      assert.equal(blocked, true, 'Worker CSP must block even same-origin requests.');
-    } finally {
-      await rm(networkProbe, { force: true });
-    }
+    assert.equal(blocked, true, 'Worker CSP must block even same-origin requests.');
 
     await page.until(
       'Array.from(document.querySelectorAll("button")).some(button => button.textContent === "Sign in")'

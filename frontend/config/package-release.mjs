@@ -21,7 +21,7 @@ async function copyReleaseFile(source, target) {
   await copyFile(source, target);
 }
 
-export async function packageRelease(root = ROOT, destination = join(root, 'release')) {
+export async function packageRelease(root = ROOT, destination = join(root, 'release'), dist = join(root, 'dist')) {
   const staging = await mkdtemp(join(dirname(destination), '.hub-release-'));
 
   const files = ['server.mjs', 'config/security.mjs'];
@@ -34,17 +34,17 @@ export async function packageRelease(root = ROOT, destination = join(root, 'rele
 
     for (const file of STATIC_FILES) {
       await mkdir(dirname(join(staging, 'dist', file)), { recursive: true });
-      await copyReleaseFile(join(root, 'dist', file), join(staging, 'dist', file));
+      await copyReleaseFile(join(dist, file), join(staging, 'dist', file));
 
       files.push('dist/' + file);
     }
 
     await mkdir(join(staging, 'dist/assets'));
 
-    for (const file of await readdir(join(root, 'dist/assets'))) {
+    for (const file of await readdir(join(dist, 'assets'))) {
       if (!/^[a-zA-Z0-9_.-]+\.(js|css)$/.test(file)) throw new Error(`Unexpected build asset: ${file}`);
 
-      await copyReleaseFile(join(root, 'dist/assets', file), join(staging, 'dist/assets', file));
+      await copyReleaseFile(join(dist, 'assets', file), join(staging, 'dist/assets', file));
 
       files.push('dist/assets/' + file);
     }

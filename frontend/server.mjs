@@ -246,6 +246,7 @@ function reply(res, status, error, outcome) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4173);
+  const bind = process.env.HUB_FRONTEND_BIND ?? '127.0.0.1';
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be between 1 and 65535');
 
@@ -257,5 +258,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     issuer: process.env.HUB_OIDC_ISSUER
   });
 
-  server.listen(port, '127.0.0.1', () => process.stdout.write(`TKeeper Hub frontend: http://127.0.0.1:${port}\n`));
+  server.listen(port, bind, () => process.stdout.write(`TKeeper Hub frontend listens on ${bind}:${port}\n`));
 }

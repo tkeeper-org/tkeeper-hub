@@ -56,9 +56,11 @@ function run(args) {
   if (result.stderr) process.stderr.write(result.stderr);
 }
 
-await verifySandbox(process.argv[2]);
+const [, , canary, output, mode] = process.argv;
 
-const reviewPolicy = process.argv.includes('--review-policy');
+await verifySandbox(canary);
+
+const reviewPolicy = mode === '--review-policy';
 
 if (!reviewPolicy) {
   for (const script of ['sync-edict.mjs', 'sync-edict-templates.mjs', 'sync-edict-guides.mjs'])
@@ -78,7 +80,7 @@ const { buildVendor } = await import('./vendor-build.mjs');
 process.env.HUB_VENDOR_DIRECTORY = await buildVendor(join(tmpdir(), 'vendor'), { generatePolicy: reviewPolicy });
 
 if (!reviewPolicy) {
-  run(['node_modules/vite/bin/vite.js', 'build', '--configLoader', 'native']);
+  run(['node_modules/vite/bin/vite.js', 'build', '--configLoader', 'native', '--outDir', output]);
 
   const { buildRuntimeProbe } = await import('./runtime-probe.mjs');
   await buildRuntimeProbe(join(tmpdir(), 'runtime-probe'));
