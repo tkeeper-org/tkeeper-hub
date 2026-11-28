@@ -58,10 +58,9 @@ To run the full project gate with the same fixture:
 ./gradlew releaseGate
 ```
 
-The gate runs backend tests, frontend tests, the protected frontend package build,
-Vale, and functional tests. Install the frontend dependencies and run `vale sync`
-from the Hub root before running it. The fixture must use the current pinned
-Keeper test image.
+The gate runs the backend checks and functional tests. It also tests and
+packages the frontend. Install the frontend dependencies first. Use the
+Keeper version pinned in `external/tkeeper` for the fixture.
 
 With the default Colima profile, configure the Docker connection in both
 terminals:

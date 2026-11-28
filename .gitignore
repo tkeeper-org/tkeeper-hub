@@ -50,10 +50,8 @@ __pycache__/
 # TLS Certificates
 .certs/
 
-# Vale packages
-/styles/Google/
-/styles/ai-tells/
-/styles/config/templates/
+/.vale.ini
+/styles/
 
 /config/*
 !/config/explorers.properties.example
