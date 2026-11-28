@@ -1,202 +1,121 @@
 # TKeeper Hub
 
-Request attested actions through the web interface, REST API, or MCP. Hub collects
-approvals and sends authorized signing requests to TKeeper. The journal records
-their outcomes. Hub also provides Edict policy publishing, key operations,
-inventory, and maintenance.
+TKeeper Hub connects a browser, REST clients, and MCP clients to a TKeeper
+cluster. Submit signing requests, collect approvals, and track outcomes in the
+operation journal. Use Authorities to author and publish Edict policies.
 
 ## Build and run
 
-The backend requires JDK 25 and PostgreSQL 18. Docker is required for database
-code generation and database tests. The [frontend](frontend/README.md) requires
-Node.js 22.18+ or 24.x.
-
-Initialize the TKeeper submodule:
+Use JDK 25 and Docker to build and test the backend. The running backend
+requires PostgreSQL 18. The repository pins TKeeper v4.2.0.
 
 ```sh
 git submodule update --init --recursive
-```
-
-Build the backend:
-
-```sh
-export JAVA_HOME=/path/to/jdk-25
-export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew :test :quarkusBuild
 ```
 
-Set the database, Keeper, and OIDC variables listed below, then start Hub:
+Set the database, Keeper, and OIDC variables below. Start the backend from the
+built JAR.
 
 ```sh
 java -jar build/quarkus-app/quarkus-run.jar
 ```
 
-To build the backend container image:
+The backend listens on port 8080 by default. Build the backend image after
+running `quarkusBuild`. Build the frontend image directly from the repository.
 
 ```sh
-docker build -f src/main/docker/Dockerfile.jvm .
+docker build -f src/main/docker/Dockerfile.jvm -t tkeeper-hub .
+docker build -f frontend/Dockerfile -t tkeeper-hub-frontend .
 ```
 
-## Configuration
+Both images use Red Hat UBI at runtime. See the [frontend README](frontend/README.md#docker)
+for the public origin and backend connection settings.
 
-| Variable | Purpose |
+## Configure Hub
+
+| Variable | Value |
 | --- | --- |
 | `HUB_DATABASE_URL` | PostgreSQL JDBC URL |
 | `HUB_DATABASE_USER`, `HUB_DATABASE_PASSWORD` | Database credentials |
 | `HUB_KEEPER_PEER_ORIGINS` | Comma-separated `name=https://peer` or `name:peerId=https://peer` entries |
-| `HUB_KEEPER_COORDINATOR_URL` | Legacy default. Use it alone for one Keeper, or set it to a listed origin for peer-specific requests without a selector |
-| `HUB_KEEPER_EXPECTED_THRESHOLD` | Optional quorum threshold for initialization |
+| `HUB_KEEPER_EXPECTED_THRESHOLD` | Optional threshold for cluster initialization |
+| `HUB_KEEPER_COORDINATOR_URL` | Default origin for peer-specific requests without a selector. Can replace the peer list for one Keeper |
 | `HUB_OIDC_ISSUER` | SSO issuer URL |
-| `HUB_OIDC_CLIENT_ID` | Client ID, default `tkeeper-hub` |
-| `HUB_OIDC_AUDIENCE` | Access token audience, default `tkeeper` |
-| `HUB_MCP_ALLOWED_ORIGINS` | Allowed MCP browser origins, separated by commas |
+| `HUB_OIDC_CLIENT_ID` | OIDC client ID. Default is `tkeeper-hub` |
+| `HUB_OIDC_AUDIENCE` | Access token audience. Default is `tkeeper` |
+| `HUB_MCP_ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call MCP |
 | `HUB_POLICY_REGISTRY_URL` | Optional HTTPS origin for the OCI registry |
-| `HUB_POLICY_REPOSITORY` | OCI repository, default `tkeeper/authorities` |
+| `HUB_POLICY_REPOSITORY` | OCI repository. Default is `tkeeper/authorities` |
 | `HUB_POLICY_REGISTRY_USERNAME`, `HUB_POLICY_REGISTRY_PASSWORD` | Registry credentials, supplied together |
 | `HUB_POLICY_TOKEN_ORIGINS`, `HUB_POLICY_DOWNLOAD_ORIGINS` | Allowed external origins for registry tokens and blob downloads |
 
-For a private Keeper certificate authority, set `hub.keeper.trust-store-path`
-and `hub.keeper.trust-store-password` for a PKCS12 trust store.
-Local HTTP requires a literal loopback address
-and `hub.keeper.allow-loopback-http=true`. The registry has the equivalent
-`hub.policies.allow-loopback-http` setting.
+Hub applies the database schema at startup. Provide the `pg_trgm` extension or
+grant the database user permission to install it. Point all Hub replicas at the
+same database and use the same Keeper and registry settings.
 
-Point Hub and Keeper at the same registry origin. Allow its host and port in
-Keeper's `oras.allowed-registries` and grant Hub push access to the configured
-repository. Zot creates the repository on the first successful publication.
+For a private Keeper certificate authority, configure a PKCS12 trust store with
+`hub.keeper.trust-store-path` and `hub.keeper.trust-store-password`. For local
+development, use a literal loopback address with the corresponding HTTP setting
+`hub.keeper.allow-loopback-http` or `hub.policies.allow-loopback-http`.
 
-Point all Hub replicas at the same database and configure matching Keeper and
-registry settings. Allow the database account to apply migrations at startup.
-PostgreSQL must provide the `pg_trgm`
-extension, or the migration account must have permission to install it.
-
-Restrict access to the database and backups. Keep JWTs, private key imports,
-unseal shares, and approval proofs out of logs.
+For publication, give Hub write access to the OCI repository. Configure Keeper
+to allow the registry host and port in `oras.allowed-registries`.
 
 ### Initialize a Keeper cluster
 
 ```sh
-export HUB_KEEPER_PEER_ORIGINS=keeper-a:1=https://keeper-a.example,keeper-b:2=https://keeper-b.example,keeper-c:3=https://keeper-c.example
+export HUB_KEEPER_PEER_ORIGINS='keeper-a:1=https://keeper-a.example,keeper-b:2=https://keeper-b.example,keeper-c:3=https://keeper-c.example'
 export HUB_KEEPER_EXPECTED_THRESHOLD=2
 ```
 
-In **System**, choose **Initialize** for each uninitialized peer, review its
-ID and quorum, then confirm. If Keeper issues recovery shares, save them
-before returning to the peer.
+In **System**, select **Initialize** for each uninitialized peer. Review the
+configured ID and quorum. Enter any missing values before confirming. Save any
+recovery shares that Keeper returns.
 
-The numeric peer ID is optional. If any peer ID or the expected threshold is
-set, Hub uses the number of configured origins as the total. Each assigned ID
-must be unique and between 1 and the total. For one peer, set the threshold
-to 1. For a cluster, use a value from 2 to the total. Hub checks these settings
-at startup. Enter any missing peer ID or threshold in the initialization form.
+Use unique peer IDs between 1 and the number of configured peers. Use a
+threshold of 1 for one peer, or a threshold from 2 to the total for a cluster.
+For REST, `POST /v1/system/initialize?peerId=keeper-b` accepts an empty JSON
+object when all initialization values are configured.
 
-`POST /v1/system/initialize?peerId=keeper-b` accepts `{}` when all values are
-configured. Use the peer name in the query and the numeric ID in the JSON
-body if the ID needs to be supplied. Hub rejects values that differ from the
-deployment settings. Initialized peers continue to show their live settings.
+## Use REST or MCP
 
-List peers from the same Keeper cluster. Hub routes cluster requests to a ready
-Keeper. Keeper still enforces its quorum and operation permissions.
-For commands tied to a peer,
-such as sealing or verifying a peer's audit records, supply its name as
-`peerId`. Without a selector, those commands use the configured default or
-the first listed peer. Preserve the previous default when upgrading a deployment
-that already has passkey invitations.
+The [OpenAPI contract](openapi.yaml) is also served at `/q/openapi`. Send an SSO
+access JWT as a bearer token. Use `describeAuthority` to get the command schema
+for an installed authority. MCP uses `/mcp` with the same bearer authentication.
+Discover its tools with `tools/list`.
 
-## REST API and MCP
+Refresh, rotate, destroy, sign, and compose require an `Idempotency-Key`.
+Repeating the same request with the same owner and key returns the existing
+operation or its saved result.
+Reusing the key for a different request returns `409`.
 
-Use [openapi.yaml](openapi.yaml) or `/q/openapi` to generate an SDK. Discover
-command schemas for installed authorities through `describeAuthority`.
+An operation waiting for approvals returns `202` and an operation ID. Hub
+executes new operations after collecting the required approvals while the
+mandate and proofs are valid. Saved operations run on the Keeper that issued
+the mandate. Use `approvals.keeperId` to select a peer at submission.
 
-Use the Hub origin as the SDK base URL. Send an SSO access JWT in
-`Authorization: Bearer <token>`. The token must have the configured issuer and
-audience. Browser clients read OIDC settings from the public `/auth/config`
-endpoint.
+Read the outcome with `GET /v1/operations/{operationId}`. With MCP, use `signature_sign` or
+`signature_compose`, then `operation_get` for deferred results. Check the journal
+before retrying a request with an unknown outcome.
 
-MCP is available at `/mcp` with the same bearer authentication. Read the tool
-catalog with `tools/list`, following `nextCursor` until all tools are received.
+## Work with authorities
 
-Clients must handle Keeper responses, empty `204` responses, and `202` responses
-containing an `OperationView`. Read SSE streams separately from JSON responses.
-Pass registry metadata filters as query parameters such as `metadata.team=ops`.
-HTTP request bodies are limited to 12 MiB. Native command JSON is limited to 10 MiB.
+Open **Authorities → New authority** to choose an intent and write an Edict
+policy. In **Write**, **Ask AI** downloads instructions for the selected intent.
+Use **Simulate** to evaluate a draft or published version. Hub assumes that
+external policy checks return true during simulation.
 
-In Authorities, choose Drafts in the Library status filter to see saved revisions
-with unpublished changes. The REST equivalent is `GET /v1/policies?state=DRAFT`.
+Publication creates an immutable OCI reference pinned to its digest.
+Assigning that reference to a key is a separate operation. See the
+[Edict guide](src/main/resources/policies/guide.md) for authoring and publication.
 
-Use `POST /v1/intents/preview` to decode supported unsigned transactions,
-certificates, and AP2 or Mastercard Verifiable Intent mandates. The endpoint
-requires access to the key inventory and uses the authority attached to the
-active key. Payment previews cover checkout, payment authorization, and
-delegation. Keeper checks the checkout signature when required by the
-authority and evaluates the policy during signing.
+## Check a change
 
-[Authority simulation](docs/policy-simulation.md) evaluates draft scenarios without saving an authority.
+[CI](.github/workflows/ci.yml) runs backend checks and builds the frontend release
+on Linux and macOS.
 
-### Operations and approvals
-
-The Operations journal in Overview groups entries by the requested intent and
-offers filters for the signing modules installed on Keeper. The EVM filter covers
-transactions, permits, authorizations, and code delegations. Share renewal and
-rotation show added, updated, and removed authorities when Hub could read the
-active key at submission. For an updated authority, compare the rules or source
-from both pinned versions side by side. Later key changes cannot rewrite that
-view of the request.
-
-Refresh, rotate, destroy, sign, and compose require an `Idempotency-Key`
-of at most 128 characters. It must contain a character other than whitespace.
-Repeating the same owner, action, and request body
-returns the saved result. Reusing the key for another request returns `409`.
-Hub chooses a ready Keeper when it requests a mandate. An explicit
-`approvals.keeperId` selects that Keeper. Each saved mandate and its approval
-proofs are valid at the issuing Keeper. If that peer goes offline before
-automatic execution, Hub waits for it while the mandate and approvals are
-still valid. Hub does not resend operations with an unknown execution outcome.
-An operation waiting for approvals returns `202` with an `OperationView`.
-For new requests with `automaticExecution: true`, Hub starts the action as soon
-as all required approvals are collected, provided the mandate and approvals are
-still valid. Keeper verifies the proofs. The requester can read the result at
-`GET /v1/operations/{operationId}` once the operation reaches `SUCCEEDED`.
-
-With MCP, request an attestation with `signature_sign` or `signature_compose`.
-For deferred replies, use the returned `operationId` with `operation_get` to
-read the outcome. To collect detached machine approvals for your request, use
-`operation_approval_context` and `operation_submit_approval`.
-
-The requester can cancel while the operation is pending. The owner-only
-`/execute` endpoint remains available for clients submitting a complete batch
-of native proofs and for operations created before automatic execution.
-Check the operation state before retrying a request with an unknown transport
-outcome. Hub keeps the request, result and approval receipts for audit and replay.
-It deletes the saved mandate and approval proofs when the operation ends.
-Keeper controls the lifetime of issued mandates, including after cancellation in Hub.
-
-Resume SSE with the last received version in `Last-Event-ID`. Connections last
-at most 30 seconds and end when the bearer token expires. Reconnect using the
-saved version. Hub dates use RFC 3339 UTC strings. WebAuthn JSON `expiresAt`
-uses Unix milliseconds, while `X-EXPIRES-AT` uses Unix seconds. Reading or
-preparing an operation again doesn't extend its approval deadline.
-An unknown `approvalExpiresAt` remains `null`. Concurrent preparation requests
-return the same saved WebAuthn binding.
-
-People enroll passkeys through administrator invitations. Machine approvers use
-`SIGNATURE` credentials. The `tkeeper.operations.read.all` permission allows
-journal access without granting execution or approval rights over other owners'
-operations. The `tkeeper.policies.publish` permission allows policy authoring
-and publication. Assigning a policy to a key requires a separate Keeper permission.
-Refresh and rotate replace the key policy. Omitting it removes the previous policy.
-
-## Update TKeeper
-
-The `external/tkeeper` submodule is pinned to TKeeper v4.2.0.
-To select another release, fetch its tag and switch the submodule to it:
-
-```sh
-git -C external/tkeeper fetch --tags
-git -C external/tkeeper switch --detach v4.2.0
-```
-
-Regenerate the [Edict catalogs](frontend/README.md#update-edict), run the Hub
-checks, and run the [integration tests](integration-tests/README.md) with that
-Keeper version. Include the submodule reference and generated files in the Hub
-commit.
+Use the [Keeper integration test guide](integration-tests/README.md) to run the
+full release gate. After changing the pinned Keeper version, regenerate the
+[Edict catalogs](frontend/README.md#update-edict) and run the tests with that
+version.
