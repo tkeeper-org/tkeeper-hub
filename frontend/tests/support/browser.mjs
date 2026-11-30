@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -16,7 +16,12 @@ export async function browser(t) {
 
   if (!binary) throw new Error('Browser security checks require Chrome/Chromium; set CHROME_BIN to its executable.');
 
-  const profile = await mkdtemp(join(tmpdir(), 'hub-browser-security-'));
+  const root = await mkdtemp(join(tmpdir(), 'hub-browser-security-'));
+  const profile = join(root, 'profile');
+  const home = join(root, 'home');
+
+  await mkdir(profile);
+  await mkdir(home);
 
   const child = spawn(
     binary,
@@ -40,7 +45,7 @@ export async function browser(t) {
     {
       detached: true,
       stdio: ['ignore', 'ignore', 'pipe'],
-      env: { PATH: process.env.PATH, TMPDIR: tmpdir(), LANG: 'en_US.UTF-8' }
+      env: { PATH: process.env.PATH, HOME: home, TMPDIR: tmpdir(), LANG: 'en_US.UTF-8' }
     }
   );
   let diagnostics = '';
@@ -62,16 +67,16 @@ export async function browser(t) {
       process.kill(-child.pid, 'SIGKILL');
     } catch {}
 
-    await rm(profile, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   });
 
   let port;
+  // A cold Chrome start on a busy CI runner can take well over ten seconds; tests allow 30 s in all.
+  const deadline = Date.now() + 20_000;
 
-  for (let attempt = 0; attempt < 200; attempt++) {
+  while (!port && Date.now() < deadline) {
     try {
       port = Number((await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]);
-
-      break;
     } catch {
       if (child.exitCode !== null || child.signalCode) break;
 
@@ -79,7 +84,13 @@ export async function browser(t) {
     }
   }
 
-  if (!port) throw new Error('Chrome did not start: ' + diagnostics);
+  if (!port) {
+    const outcome = child.exitCode !== null || child.signalCode
+      ? `exited (${child.exitCode ?? child.signalCode})`
+      : 'still running after 20 s without opening DevTools';
+
+    throw new Error(`Chrome did not start: ${outcome}\n${diagnostics}`);
+  }
 
   return async function page(url) {
     const response = await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent('about:blank')}`, {
