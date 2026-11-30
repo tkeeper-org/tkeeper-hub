@@ -1,0 +1,121 @@
+import java.util.concurrent.TimeUnit
+
+// Builds the Keeper test image from the pinned submodule, starts the real Keeper fixture for the functional
+// suite and always stops it afterwards. An already running fixture named by HUB_KEEPER_FIXTURE is reused.
+def keeperRoot = rootProject.file('external/tkeeper')
+def fixtureLog = layout.buildDirectory.file('keeper-fixture/fixture.log')
+def readyMarker = 'KEEPER_FIXTURE_READY '
+def startTimeout = TimeUnit.MINUTES.toMillis(20)
+def stopTimeout = TimeUnit.MINUTES.toMillis(2)
+def fixture = [process: null]
+def externalFixture = System.getenv('HUB_KEEPER_FIXTURE')
+
+def javaHome = {
+    javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+        .get()
+        .metadata
+        .installationPath
+        .asFile
+        .absolutePath
+}
+
+def keeperProcess = { List<String> arguments ->
+    def builder = new ProcessBuilder([new File(keeperRoot, 'gradlew').absolutePath] + arguments + ['--console=plain', '--no-daemon'])
+        .directory(keeperRoot)
+        .redirectErrorStream(true)
+
+    builder.environment().putAll(rootProject.containerEnvironment())
+    builder.environment().put('JAVA_HOME', javaHome())
+
+    return builder
+}
+
+def logTail = { File log -> log.exists() ? log.readLines().takeRight(40).join('\n') : '(no output)' }
+
+def stopFixture = {
+    Process process = fixture.process
+
+    if (process == null) return
+
+    fixture.process = null
+
+    try {
+        process.outputStream.withWriter { it.write('\n') }
+    } catch (IOException ignored) {
+        // The fixture already closed its input.
+    }
+
+    if (!process.waitFor(stopTimeout, TimeUnit.MILLISECONDS)) {
+        process.descendants().forEach { it.destroy() }
+        process.destroy()
+
+        if (!process.waitFor(30, TimeUnit.SECONDS)) process.destroyForcibly()
+    }
+}
+
+def awaitDescriptor = { Process process, File log ->
+    def deadline = System.currentTimeMillis() + startTimeout
+
+    while (System.currentTimeMillis() < deadline) {
+        def ready = log.exists() ? log.readLines().find { it.startsWith(readyMarker) } : null
+
+        if (ready != null) return ready.substring(readyMarker.length()).trim()
+        if (!process.alive) throw new GradleException("Keeper fixture stopped before it was ready:\n${logTail(log)}")
+
+        Thread.sleep(1000)
+    }
+
+    throw new GradleException("Keeper fixture was not ready within 20 minutes:\n${logTail(log)}")
+}
+
+tasks.register('keeperFixtureImage') {
+    group = 'verification'
+    description = 'Builds the Keeper fixture image exploit/tkeeper:dev from the pinned external/tkeeper submodule.'
+    onlyIf { externalFixture == null }
+
+    doLast {
+        def log = layout.buildDirectory.file('keeper-fixture/image.log').get().asFile
+
+        log.parentFile.mkdirs()
+
+        def process = keeperProcess(['dockerBuildIntegration']).redirectOutput(log).start()
+
+        if (process.waitFor() != 0) throw new GradleException("Keeper fixture image build failed:\n${logTail(log)}")
+    }
+}
+
+tasks.register('stopKeeperFixture') {
+    description = 'Stops the Keeper fixture that the functional tests started.'
+    doLast { stopFixture() }
+}
+
+tasks.named('test') {
+    dependsOn tasks.named('keeperFixtureImage')
+    finalizedBy tasks.named('stopKeeperFixture')
+
+    doFirst {
+        if (externalFixture != null) {
+            environment 'HUB_KEEPER_FIXTURE', externalFixture
+            return
+        }
+
+        def log = fixtureLog.get().asFile
+
+        log.parentFile.mkdirs()
+        log.delete()
+
+        def init = rootProject.file('integration/keeper-fixture.gradle').absolutePath
+        def process = keeperProcess(['-I', init, ':integration-tests:functional:hubKeeperFixture'])
+            .redirectOutput(log)
+            .start()
+
+        fixture.process = process
+
+        try {
+            environment 'HUB_KEEPER_FIXTURE', awaitDescriptor(process, log)
+        } catch (Throwable failure) {
+            stopFixture()
+            throw failure
+        }
+    }
+}

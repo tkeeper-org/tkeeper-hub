@@ -19,3 +19,5 @@ test {
     systemProperty 'hub.application.jar', rootProject.layout.buildDirectory.file('quarkus-app/quarkus-run.jar').get().asFile.absolutePath
     testLogging { exceptionFormat = 'full' }
 }
+
+apply from: rootProject.file('integration-tests/gradle/keeper-fixture-lifecycle.gradle')

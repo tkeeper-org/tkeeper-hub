@@ -1,0 +1,80 @@
+import java.util.concurrent.TimeUnit
+
+// Testcontainers reads DOCKER_HOST but not `docker context`. This harness asks the Docker CLI for the active
+// endpoint, so Colima, Docker Desktop, OrbStack, Rancher Desktop, native Linux and remote daemons all work
+// without extra settings. An explicit DOCKER_HOST always wins.
+def cachedEnvironment = null
+def commandTimeoutSeconds = 30
+def vmSocket = '/var/run/docker.sock'
+
+def run = { List<String> command, Map<String, String> environment = [:] ->
+    def process
+    def builder = new ProcessBuilder(command).redirectErrorStream(true)
+
+    builder.environment().putAll(environment)
+
+    try {
+        process = builder.start()
+    } catch (IOException ignored) {
+        return null
+    }
+
+    if (!process.waitFor(commandTimeoutSeconds, TimeUnit.SECONDS)) {
+        process.destroyForcibly()
+        throw new GradleException("${command.join(' ')} exceeded its ${commandTimeoutSeconds} s deadline.")
+    }
+
+    return [exit: process.exitValue(), output: process.inputStream.getText('UTF-8').trim()]
+}
+
+def contextEndpoint = {
+    def endpoint = run(['docker', 'context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'])
+
+    return endpoint?.exit == 0 && endpoint.output ? endpoint.output : null
+}
+
+def requireDaemon = { String host ->
+    def version = run(['docker', 'version', '--format', '{{.Server.Version}}'], host == null ? [:] : [DOCKER_HOST: host])
+
+    if (version != null && version.exit != 0)
+        throw new GradleException("Docker daemon is not reachable${host ? " at $host" : ''}. Start your Docker runtime.\n${version.output}")
+}
+
+// A local socket that differs from the VM path belongs to a VM runtime; Testcontainers' cleanup container must
+// mount the socket path inside that VM, and published ports are reached through the host loopback.
+def environmentFor = { String host ->
+    def result = [DOCKER_HOST: host]
+
+    if (host.startsWith('unix://')) {
+        result.TESTCONTAINERS_HOST_OVERRIDE = System.getenv('TESTCONTAINERS_HOST_OVERRIDE') ?: '127.0.0.1'
+
+        if (host != "unix://$vmSocket")
+            result.TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = System.getenv('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE') ?: vmSocket
+    }
+
+    return result
+}
+
+rootProject.ext.containerEnvironment = { ->
+    if (cachedEnvironment != null) return cachedEnvironment
+
+    def host = System.getenv('DOCKER_HOST') ?: contextEndpoint()
+
+    requireDaemon(host)
+
+    // Without a CLI endpoint (no Docker CLI, or a Windows named pipe) Testcontainers' own discovery applies.
+    cachedEnvironment = host == null || host.startsWith('npipe:') ? [:] : environmentFor(host)
+
+    return cachedEnvironment
+}
+
+rootProject.allprojects {
+    tasks.withType(Test).configureEach {
+        doFirst { environment(rootProject.containerEnvironment()) }
+    }
+}
+
+// jOOQ code generation migrates a Testcontainers PostgreSQL database.
+rootProject.tasks.named('generateJooq') {
+    doFirst { environment(rootProject.containerEnvironment()) }
+}

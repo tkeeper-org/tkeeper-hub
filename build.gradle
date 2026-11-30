@@ -143,3 +143,4 @@ tasks.register('syncEdict', Exec) {
 }
 
 apply from: 'gradle/verification.gradle'
+apply from: 'integration-tests/gradle/container-tests.gradle'
