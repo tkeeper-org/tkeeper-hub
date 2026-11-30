@@ -1,31 +1,6 @@
 # TKeeper Hub frontend
 
-## Docker
-
-Build the image from the repository root with Docker BuildKit.
-
-```sh
-docker build -f frontend/Dockerfile -t tkeeper-hub-frontend .
-```
-
-The image runs the verified frontend package on Red Hat UBI with Node.js 24.
-Run it behind an HTTPS reverse proxy. Use the public URL for `PUBLIC_ORIGIN`
-and the HTTPS backend URL for `HUB_BACKEND_URL`.
-
-```sh
-docker run -d --name tkeeper-hub-frontend --restart unless-stopped \
-  --read-only \
-  -p 127.0.0.1:4173:4173 \
-  -e PUBLIC_ORIGIN=https://hub.example \
-  -e HUB_BACKEND_URL=https://hub-api.example \
-  -e HUB_OIDC_ISSUER=https://sso.example/realms/tkeeper \
-  tkeeper-hub-frontend
-```
-
-Forward requests to port 4173 with the public `Host` header. When both containers
-share a network namespace, you can use `http://127.0.0.1:8080` for the backend URL.
-For an HTTPS backend with a private CA, mount its certificate and set
-`NODE_EXTRA_CA_CERTS` to the mounted path.
+To build and run the image in production, see [Deploy Hub](../docs/deployment.md#frontend).
 
 ## Local build and run
 
@@ -47,21 +22,9 @@ HUB_OIDC_ISSUER=https://sso.example/realms/tkeeper npm start
 Open `http://localhost:4173`. For development, set the same variables when
 running `npm run dev` and open `http://localhost:5173`.
 
-## Authentication and deployment
+## Deployment package
 
-Register an OIDC public client with Authorization Code and PKCE S256. Configure
-the exact frontend origin and these callback paths:
-
-- Sign-in redirects: `/auth/callback` and `/auth/popup`.
-- Sign-out redirect: `/auth/signed-out`.
-
-The issuer must match Hub `/auth/config`.
-
-Forward bearer headers and stream `/v1/*/events` through the reverse proxy.
-Avoid caching authenticated responses or logging credentials and request bodies.
-
-Invitation links use `/invite#<token>`. The recipient signs in and enrolls a
-passkey. WebAuthn requires localhost or HTTPS with a matching relying party ID.
+Configure the SSO client as described in [Deploy Hub](../docs/deployment.md#sso-client).
 
 To create a deployment package:
 
@@ -71,7 +34,7 @@ npm run package
 
 Deploy `release/` and run `node server.mjs` with Node.js 22.18+ or 24.x.
 Verify the package files against `SHA256SUMS` and use the environment variables
-from the [Docker example](#docker).
+from [Deploy Hub](../docs/deployment.md#frontend).
 
 ## Checks and dependency updates
 
