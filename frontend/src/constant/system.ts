@@ -4,8 +4,22 @@ export const CONFIGURATION_FIELDS: Record<string, string> = {
   features: 'modules',
   authorities: 'authorities',
   platforms: 'algorithms',
-  authentication: 'authentication settings'
+  authentication: 'authentication settings',
+  manifest: 'cluster manifest'
 };
+
+export const MANIFEST_DEVIATIONS: Record<string, string> = {
+  keeperId: 'Peer ID',
+  threshold: 'Required peers',
+  totalPeers: 'Total peers',
+  sealProvider: 'Seal method',
+  shamirTotal: 'Unseal shares',
+  shamirThreshold: 'Shares needed to unseal'
+};
+
+export const IDENTITY_STATES = ['PINNED', 'PENDING', 'MISMATCH'] as const;
+export const SPKI_PIN = /^[A-Za-z0-9+/]{43}=$/;
+export const PIN_PREVIEW_LENGTH = 16;
 
 export const PEER_ENTRY_TASKS = new Set(['initialize', 'unseal', 'auto-unseal', 'restart']);
 

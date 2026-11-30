@@ -19,6 +19,28 @@ export interface KeeperPeer {
   actions?: Record<string, boolean>;
   audit?: KeeperAuditSummary;
   initialization?: KeeperInitialization;
+  sealShares?: ShamirSeal;
+  expected?: KeeperPeerExpectation;
+  identity?: KeeperIdentity;
+  deviations?: string[];
+}
+
+export interface ShamirSeal {
+  total: number;
+  threshold: number;
+}
+
+export interface KeeperPeerExpectation {
+  keeperId: number;
+  threshold: number;
+  totalPeers: number;
+  shamir?: ShamirSeal;
+}
+
+export interface KeeperIdentity {
+  state: 'PINNED' | 'PENDING' | 'MISMATCH';
+  expectedSpkiSha256?: string;
+  observedSpkiSha256?: string;
 }
 
 export interface KeeperInitialization {

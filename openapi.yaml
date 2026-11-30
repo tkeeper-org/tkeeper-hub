@@ -6165,9 +6165,11 @@ components:
         - dangerousFeatures
         - actions
         - ready
+        - deviations
       properties:
         id:
           type: string
+          description: Peer selector. With a cluster manifest it is `<cluster.name>-<id>`.
         name:
           type: string
         state:
@@ -6223,10 +6225,68 @@ components:
           $ref: '#/components/schemas/KeeperAuditView'
         initialization:
           $ref: '#/components/schemas/KeeperInitialization'
+        sealShares:
+          $ref: '#/components/schemas/ShamirSeal'
+        expected:
+          $ref: '#/components/schemas/KeeperPeerExpectation'
+        identity:
+          $ref: '#/components/schemas/KeeperIdentityView'
+        deviations:
+          type: array
+          description: Values this peer reported that differ from the cluster manifest, such as `keeperId`,
+            `threshold`, `totalPeers`, `sealProvider`, `shamirTotal` or `shamirThreshold`.
+          items:
+            type: string
+    ShamirSeal:
+      type: object
+      description: Shamir unseal split, `threshold` of `total` shares.
+      required: [total, threshold]
+      properties:
+        total:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 255
+        threshold:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 255
+    KeeperPeerExpectation:
+      type: object
+      description: What the cluster manifest expects this peer to report.
+      required: [keeperId, threshold, totalPeers]
+      properties:
+        keeperId:
+          type: integer
+          format: int32
+        threshold:
+          type: integer
+          format: int32
+        totalPeers:
+          type: integer
+          format: int32
+        shamir:
+          $ref: '#/components/schemas/ShamirSeal'
+    KeeperIdentityView:
+      type: object
+      description: |
+        Trust of the peer's public TLS identity with `publicTls.mode: self`. `PINNED` means Hub connects only to
+        the key with `expectedSpkiSha256`. `PENDING` means the certificate is not published yet, so Hub does not
+        contact the peer. `MISMATCH` means the peer presented `observedSpkiSha256` instead.
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [PINNED, PENDING, MISMATCH]
+        expectedSpkiSha256:
+          type: string
+        observedSpkiSha256:
+          type: string
     KeeperInitialization:
       type: object
-      description: Deployment settings for an uninitialized peer. Omitted fields require operator input.
-      required: [total]
+      description: Initialization values from the cluster manifest for an uninitialized peer.
+      required: [peerId, threshold, total]
       properties:
         peerId:
           type: integer

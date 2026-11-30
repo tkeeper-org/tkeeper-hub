@@ -29,8 +29,10 @@ export function PeerList({
       <ListRows as="div" class="maintenance-list" batch={peers}>
         {peers.map((peer) => {
           const canInitialize = peer.state === 'UNINITIALIZED' && peer.managed && peer.initialization && peer.actions?.initialize;
+          const attention = peerAttention(peer);
           const detail = [
-            peer.configurationMismatches?.length
+            attention,
+            !attention && peer.configurationMismatches?.length
               ? 'Configuration differs'
               : peer.state !== 'UNINITIALIZED' && peer.configurationState && peer.configurationState !== 'AVAILABLE'
                 ? 'Configuration unavailable'
@@ -44,7 +46,7 @@ export function PeerList({
             <div class="keeper-list-row" key={peer.id}>
               <button class="maintenance-row" onClick={() => onSelect(peer)}>
                 <span class="node-icon">
-                  <Icon name={peer.configurationMismatches?.length ? 'warning' : 'server'} size={18} />
+                  <Icon name={attention || peer.configurationMismatches?.length ? 'warning' : 'server'} size={18} />
                 </span>
                 <span>
                   <span class="cell-title">{peer.name}</span>
@@ -72,6 +74,14 @@ export function PeerList({
       </ListRows>
     </section>
   );
+}
+
+function peerAttention(peer: KeeperPeer): string {
+  if (peer.identity?.state === 'MISMATCH') return 'Presented a different key';
+  if (peer.identity?.state === 'PENDING') return 'Waiting for its certificate';
+  if (peer.deviations?.length) return 'Differs from the cluster manifest';
+
+  return '';
 }
 
 function PeerAudit({ peer, onOpen }: { peer: KeeperPeer; onOpen: () => void }) {
