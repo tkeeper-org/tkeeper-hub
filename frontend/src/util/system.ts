@@ -1,15 +1,20 @@
-import { KEEPER_AUTH_HEADER, PEER_ENTRY_TASKS } from '../constant/system.ts';
+import { PGP_DECRYPT_COMMAND } from '../constant/pgp.ts';
+import { IDENTITY_STATES, KEEPER_AUTH_HEADER, PEER_ENTRY_TASKS, PIN_PREVIEW_LENGTH, SPKI_PIN } from '../constant/system.ts';
 import { FIRST_CHARACTER } from '../constant/text.ts';
 import type { Json, JsonObject } from '../model/hub.ts';
 import type {
   KeeperAuditSummary,
   KeeperCluster,
+  KeeperIdentity,
   KeeperInitialization,
   KeeperPeer,
+  KeeperPeerExpectation,
   KeeperPeers,
-  PeerMaintenanceState
+  PeerMaintenanceState,
+  ShamirSeal
 } from '../model/system.ts';
 import { object, text, strings } from './json.ts';
+import { isEncryptedShare } from './pgp.ts';
 
 export function keeperPeerList(input: Json): KeeperPeers {
   const row = object(input);
@@ -38,6 +43,10 @@ export function keeperPeerList(input: Json): KeeperPeers {
       actions,
       ...(value.audit ? { audit: keeperAuditSummary(value.audit) } : {}),
       ...(value.initialization === undefined ? {} : { initialization: keeperInitialization(value.initialization) }),
+      ...(value.sealShares === undefined ? {} : { sealShares: shamirSeal(value.sealShares) }),
+      ...(value.expected === undefined ? {} : { expected: peerExpectation(value.expected) }),
+      ...(value.identity === undefined ? {} : { identity: keeperIdentity(value.identity) }),
+      deviations: strings(value.deviations),
       features: strings(value.features),
       authorities: strings(value.authorities),
       platforms: strings(value.platforms),
@@ -65,6 +74,59 @@ function keeperInitialization(input: Json): KeeperInitialization {
   if (threshold !== undefined && !quorumInteger(threshold, total === 1 ? 1 : 2, total)) throw new Error(invalid);
 
   return { peerId, threshold, total };
+}
+
+function shamirSeal(input: Json): ShamirSeal {
+  const { total, threshold } = object(input);
+
+  if (!quorumInteger(total, 1, 255) || !quorumInteger(threshold, 1, total))
+    throw new Error('Keeper unseal settings could not be read.');
+
+  return { total, threshold };
+}
+
+function peerExpectation(input: Json): KeeperPeerExpectation {
+  const { keeperId, threshold, totalPeers, shamir } = object(input);
+  const invalid = 'Expected Keeper settings could not be read.';
+
+  if (!quorumInteger(totalPeers, 1, 255) || !quorumInteger(keeperId, 1, totalPeers)) throw new Error(invalid);
+  if (!quorumInteger(threshold, 1, totalPeers)) throw new Error(invalid);
+
+  return { keeperId, threshold, totalPeers, ...(shamir === undefined ? {} : { shamir: shamirSeal(shamir) }) };
+}
+
+function keeperIdentity(input: Json): KeeperIdentity {
+  const { state, expectedSpkiSha256, observedSpkiSha256 } = object(input);
+  const pins = [expectedSpkiSha256, observedSpkiSha256].filter((pin) => pin !== undefined);
+
+  if (!IDENTITY_STATES.includes(state as KeeperIdentity['state']) || pins.some((pin) => !SPKI_PIN.test(String(pin))))
+    throw new Error('Keeper identity could not be read.');
+
+  return {
+    state: state as KeeperIdentity['state'],
+    ...(expectedSpkiSha256 === undefined ? {} : { expectedSpkiSha256: String(expectedSpkiSha256) }),
+    ...(observedSpkiSha256 === undefined ? {} : { observedSpkiSha256: String(observedSpkiSha256) })
+  };
+}
+
+export function manifestDeviation(peer: KeeperPeer, field: string): string {
+  const expected = peer.expected;
+  const shares = peer.sealShares;
+  const values: Record<string, [unknown, unknown]> = {
+    keeperId: [peer.keeperId, expected?.keeperId],
+    threshold: [peer.threshold, expected?.threshold],
+    totalPeers: [peer.totalPeers, expected?.totalPeers],
+    sealProvider: [peer.sealProvider ?? peer.sealedBy, 'shamir'],
+    shamirTotal: [shares?.total, expected?.shamir?.total],
+    shamirThreshold: [shares?.threshold, expected?.shamir?.threshold]
+  };
+  const [reported, wanted] = values[field] ?? [undefined, undefined];
+
+  return `reports ${reported ?? 'another value'}, the manifest expects ${wanted ?? 'a different value'}.`;
+}
+
+export function pinPreview(pin: string): string {
+  return `${pin.slice(0, PIN_PREVIEW_LENGTH)}…`;
 }
 
 function quorumInteger(value: Json | undefined, min: number, max: number): value is number {
@@ -247,7 +309,12 @@ export function systemCheckLabel(value: Json): string {
   return 'Response received';
 }
 
-export function prepareInitialization(peerIdInput: string, thresholdInput: string, totalInput: string): JsonObject {
+export function prepareInitialization(
+  peerIdInput: string,
+  thresholdInput: string,
+  totalInput: string,
+  pgp?: string[]
+): JsonObject {
   const [peerId, threshold, total] = [peerIdInput, thresholdInput, totalInput].map(Number);
 
   if (!quorumInteger(total, 1, 255)) throw new Error('Enter a total of 1 to 255 peers.');
@@ -256,13 +323,16 @@ export function prepareInitialization(peerIdInput: string, thresholdInput: strin
     throw new Error(total === 1 ? 'A single-peer setup requires 1 peer.' : `Enter a threshold from 2 to ${total}.`);
   }
 
-  return { peerId, threshold, total };
+  return pgp ? { peerId, threshold, total, pgp } : { peerId, threshold, total };
 }
 
 export function prepareUnseal(shares: string[], reset = false): JsonObject {
   if (!shares.length || shares.length > 255) throw new Error('Enter between 1 and 255 unseal shares.');
 
-  for (const share of shares) {
+  for (const [index, share] of shares.entries()) {
+    if (isEncryptedShare(share))
+      throw new Error(`Share ${index + 1} is still encrypted. Decrypt it with ${PGP_DECRYPT_COMMAND} and paste the result.`);
+
     const parts = share.split(':');
 
     try {

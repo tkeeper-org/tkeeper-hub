@@ -1,9 +1,12 @@
 import { BUILDER_SEARCH_WORDS } from '../../constant/policy-builder.ts';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { PGP_DECRYPT_COMMAND, SHARE_DELIVERY, SHARE_DELIVERY_OPTIONS } from '../../constant/pgp.ts';
 import { INTEGRITY_ROTATION_NOTICE, SYSTEM_TASKS as TASKS } from '../../constant/system.ts';
 import type { Hub, JsonObject } from '../../model/hub.ts';
+import type { ShareDelivery } from '../../model/pgp.ts';
 import type { KeeperInitialization } from '../../model/system.ts';
 import { identityPage } from '../../util/json.ts';
+import { preparePgpKeys } from '../../util/pgp.ts';
 import {
   systemTaskSafety,
   prepareInitialization,
@@ -14,10 +17,12 @@ import {
 import { useResource } from '../../util/useResource.ts';
 import { useUnsavedChanges } from '../../util/useUnsavedChanges.ts';
 import { ErrorNotice, Notice } from '../common/Feedback.tsx';
+import { Icon } from '../common/Icon.tsx';
 import { RecordFields } from '../common/RecordFields.tsx';
 import { StateLabel } from '../common/Status.tsx';
 import { TaskFlow } from '../workspace/TaskFlow.tsx';
 import { MaintenanceResult } from './MaintenanceResult.tsx';
+import { PgpKeyFields } from './PgpKeyFields.tsx';
 
 export function MaintenanceTask({
   hub,
@@ -29,6 +34,8 @@ export function MaintenanceTask({
   initialization,
   peers,
   unsealThreshold,
+  sealProvider = '',
+  shareTotal = 0,
   onDone,
   onFinish
 }: {
@@ -41,6 +48,8 @@ export function MaintenanceTask({
   initialization?: KeeperInitialization;
   peers: JsonObject;
   unsealThreshold: number;
+  sealProvider?: string;
+  shareTotal?: number;
   onDone: () => void;
   onFinish: () => void;
 }) {
@@ -50,6 +59,13 @@ export function MaintenanceTask({
     String(setup?.threshold ?? (currentThreshold || (setup?.total === 1 ? 1 : 2)))
   );
   const [total, setTotal] = useState(String(setup?.total ?? (currentTotal || 3)));
+
+  const [delivery, setDelivery] = useState<ShareDelivery>(SHARE_DELIVERY.plain);
+  const [pgpKeys, setPgpKeys] = useState<string[]>(() => Array.from({ length: Math.max(1, shareTotal) }, () => ''));
+
+  useEffect(() => {
+    if (shareTotal > 0) setPgpKeys((keys) => Array.from({ length: shareTotal }, (_, index) => keys[index] ?? ''));
+  }, [shareTotal]);
 
   const [shares, setShares] = useState('');
   const [reset, setReset] = useState(false);
@@ -71,14 +87,19 @@ export function MaintenanceTask({
   const config = TASKS.find((item) => item.id === task)!;
   const unsealShares = shares.split(BUILDER_SEARCH_WORDS).filter(Boolean);
   const needsKey = task === 'consistency/fix' || task === 'recovery';
-  const configuredInitialization = task === 'initialize' && setup?.peerId !== undefined && setup.threshold !== undefined;
+  const manualShares = task === 'initialize' && sealProvider.toLowerCase() === 'shamir';
+  const encryptShares = manualShares && delivery === SHARE_DELIVERY.pgp;
+  const configuredInitialization =
+    task === 'initialize' && !manualShares && setup?.peerId !== undefined && setup.threshold !== undefined;
 
   function prepare() {
     let body: JsonObject | undefined;
     let path = `/v1/system/${task}`;
 
     if (task === 'initialize') {
-      body = prepareInitialization(peerId, threshold, total);
+      const pgp = encryptShares ? preparePgpKeys(pgpKeys, shareTotal || undefined) : undefined;
+
+      body = prepareInitialization(peerId, threshold, total, pgp);
     } else if (task === 'unseal') {
       body = prepareUnseal(unsealShares, reset);
     } else if (needsKey) {
@@ -123,6 +144,14 @@ export function MaintenanceTask({
                     {threshold} of {total} peers
                   </dd>
                 </div>
+                {manualShares && (
+                  <div>
+                    <dt>Unseal shares</dt>
+                    <dd>
+                      {encryptShares ? `Encrypted to ${pgpKeys.length} PGP keys` : 'Shown once as plain text'}
+                    </dd>
+                  </div>
+                )}
               </>
             )}
             {task === 'unseal' && (
@@ -238,6 +267,37 @@ export function MaintenanceTask({
             )}
           </div>
           {!setup && <p class="field-note">Every peer in a cluster must use the same quorum.</p>}
+          {manualShares && (
+            <section class="share-delivery">
+              <div class="field-heading">
+                <span class="field-label">Unseal shares</span>
+              </div>
+              <div class="delivery-options" role="radiogroup" aria-label="Unseal share delivery">
+                {SHARE_DELIVERY_OPTIONS.map((option) => (
+                  <label key={option.value} class={`delivery-option${delivery === option.value ? ' selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="share-delivery"
+                      value={option.value}
+                      checked={delivery === option.value}
+                      onChange={() => setDelivery(option.value)}
+                    />
+                    <span class="delivery-option-title">
+                      <Icon name={option.icon} size={15} />
+                      {option.title}
+                    </span>
+                    <span class="delivery-option-detail">{option.detail}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="field-note">
+                {encryptShares
+                  ? 'Plain shares never leave Keeper, so Hub and this browser only see encrypted files.'
+                  : `Keeper shows ${shareTotal || 'the'} plain shares once on the next screen. Any ${unsealThreshold} of them unseal this peer.`}
+              </p>
+              {encryptShares && <PgpKeyFields keys={pgpKeys} fixedCount={shareTotal > 0} onChange={setPgpKeys} />}
+            </section>
+          )}
         </>
       )}
       {task === 'unseal' && (
@@ -254,6 +314,9 @@ export function MaintenanceTask({
               placeholder="One share per line"
             />
           </label>
+          <p class="field-note">
+            Shares encrypted to a PGP key must be decrypted first with {PGP_DECRYPT_COMMAND}.
+          </p>
           {hub.example && (
             <button
               class="text-button"

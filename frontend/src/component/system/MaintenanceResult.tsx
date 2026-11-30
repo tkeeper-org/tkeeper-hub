@@ -5,6 +5,8 @@ import { downloadJson } from '../../util/download.ts';
 import { Notice } from '../common/Feedback.tsx';
 import { Icon } from '../common/Icon.tsx';
 import { RecordFields } from '../common/RecordFields.tsx';
+import { encryptedShares } from '../../util/pgp.ts';
+import { EncryptedShares } from './EncryptedShares.tsx';
 
 export function MaintenanceResult({
   task,
@@ -32,22 +34,30 @@ export function MaintenanceResult({
   }, [task, value]);
 
   if (task === 'initialize') {
+    const shares = Array.isArray(body.shares64) ? strings(body.shares64) : undefined;
+    const encrypted = shares && Array.isArray(body.pgpFingerprints)
+      ? encryptedShares(shares, strings(body.pgpFingerprints))
+      : undefined;
+    const required = number(body.threshold, Number(threshold));
+
     return (
       <>
         <Notice tone="success">
           This peer is initialized.{' '}
-          {Array.isArray(body.shares64)
-            ? 'Save its recovery shares before unsealing.'
-            : 'Use its configured seal provider to unseal it.'}
+          {encrypted
+            ? 'Send each encrypted share to its custodian before unsealing.'
+            : shares
+              ? 'Save its recovery shares before unsealing.'
+              : 'Use its configured seal provider to unseal it.'}
         </Notice>
         <RecordFields value={{ 'Peer ID': peerId, Quorum: `${threshold} of ${total} peers` }} />
-        {Array.isArray(body.shares64) && (
+        {encrypted && <EncryptedShares peerId={peerId} shares={encrypted} />}
+        {shares && !encrypted && (
           <>
             <p>
-              Keep each share in a separate secure place. You need {number(body.threshold, Number(threshold))} shares to
-              unlock this peer.
+              Keep each share in a separate secure place. You need {required} shares to unlock this peer.
             </p>
-            {strings(body.shares64).map((share, index) => (
+            {shares.map((share, index) => (
               <div key={index} class="flow-section">
                 <label class="field">
                   Recovery share {index + 1}
@@ -60,7 +70,7 @@ export function MaintenanceResult({
                       {
                         peerId: Number(peerId),
                         shareNumber: index + 1,
-                        threshold: number(body.threshold, Number(threshold)),
+                        threshold: required,
                         total: number(body.total, Number(total)),
                         payload64: share
                       },
@@ -73,15 +83,21 @@ export function MaintenanceResult({
                 </button>
               </div>
             ))}
-            <label class="check-field">
-              <input
-                type="checkbox"
-                checked={sharesSaved}
-                onChange={(event) => onSharesSaved(event.currentTarget.checked)}
-              />
-              <span>I stored the recovery shares securely.</span>
-            </label>
           </>
+        )}
+        {shares && (
+          <label class="check-field">
+            <input
+              type="checkbox"
+              checked={sharesSaved}
+              onChange={(event) => onSharesSaved(event.currentTarget.checked)}
+            />
+            <span>
+              {encrypted
+                ? `I sent each encrypted share to its custodian. ${required} of them are needed to unseal.`
+                : 'I stored the recovery shares securely.'}
+            </span>
+          </label>
         )}
       </>
     );

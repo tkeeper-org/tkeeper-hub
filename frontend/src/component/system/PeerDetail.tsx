@@ -23,6 +23,7 @@ import { StateLabel } from '../common/Status.tsx';
 import { WorkspaceTabs } from '../common/WorkspaceTabs.tsx';
 import { ConfigurationNotice } from './ConfigurationNotice.tsx';
 import { MaintenanceTask } from './MaintenanceTask.tsx';
+import { PeerManifestFields, PeerManifestNotices } from './PeerManifest.tsx';
 import { MaintenanceActions } from './MaintenanceActions.tsx';
 import { SystemRead } from './SystemRead.tsx';
 
@@ -164,6 +165,8 @@ export function PeerDetail({
           initialization={peer.initialization}
           peers={controls.data?.peers ? object(controls.data.peers) : {}}
           unsealThreshold={number(object(status.data?.progress ?? {}).threshold, 2)}
+          sealProvider={sealedBy}
+          shareTotal={peer.expected?.shamir?.total ?? number(object(status.data?.progress ?? {}).total, 0)}
           onDone={refresh}
           onFinish={finish}
         />
@@ -211,6 +214,7 @@ export function PeerDetail({
               dangerous={peer.dangerousFeatures}
             />
           )}
+          <PeerManifestNotices peer={peer} />
           <section class="panel">
             <div class="panel-head">
               <h2>Peer configuration</h2>
@@ -221,7 +225,7 @@ export function PeerDetail({
             </div>
             <div class="panel-body">
               <ErrorNotice error={status.error || controls.error || config.error} />
-              {state === 'UNINITIALIZED' ? setup && (
+              {state === 'UNINITIALIZED' ? setup && !peer.expected && (
                 <RecordFields value={{
                   ...(setup.peerId !== undefined ? { 'Peer ID': setup.peerId } : {}),
                   ...(setup.threshold !== undefined ? { 'Required peers': setup.threshold } : {}),
@@ -235,6 +239,7 @@ export function PeerDetail({
                   ...(sealedBy ? { 'Seal method': manualUnseal ? 'Recovery shares' : sealedBy } : {})
                 }} />
               )}
+              <PeerManifestFields peer={peer} />
               {entryTask && (
                 <ActionButton
                   class="button primary"
@@ -265,7 +270,7 @@ export function PeerDetail({
                   )}
                 </>
               )}
-              {peer.authorities && (
+              {!!peer.authorities?.length && (
                 <>
                   <h3 class="minor-heading">Available authorities</h3>
                   <ul class="system-authorities">

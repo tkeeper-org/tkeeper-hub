@@ -1938,7 +1938,9 @@ paths:
       tags:
         - System
       summary: Initialize a peer
-      description: Hub fills omitted values from the deployment configuration and rejects conflicting values.
+      description: Hub fills omitted values from the cluster manifest and rejects conflicting values. With
+        `seal.shamir` in the manifest, Hub first checks that the peer uses that Shamir split and that `pgp`
+        lists one key per share.
       parameters:
         - $ref: '#/components/parameters/PeerId'
       requestBody:
@@ -3212,6 +3214,21 @@ components:
           minimum: 1
           maximum: 255
           description: Total peers in the quorum. Must be `1` for mono mode and cannot exceed 255.
+        pgp:
+          type: array
+          minItems: 1
+          maxItems: 255
+          description: |
+            Optional OpenPGP public keys for manual Shamir. Keeper encrypts share `i` to `pgp[i]`.
+            The list length must equal the Shamir share total configured on the peer. Each entry
+            holds one public key, ASCII-armored or base64 of the binary key, owned by a different
+            custodian. All entries together are limited to 1 MiB. Keeper rejects invalid keys with
+            `INVALID_PGP_KEY` and auto-unseal providers reject the field with
+            `SEAL_INIT_OPTIONS_NOT_SUPPORTED`.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 65536
     ShamirInitData:
       type: object
       required:
@@ -3229,8 +3246,19 @@ components:
           type: array
           minItems: 1
           maxItems: 255
+          description: Unseal shares. When initialization received `pgp`, each item is the base64-encoded
+            binary OpenPGP message for the key at the same position.
           items:
             $ref: '#/components/schemas/NonEmptyBase64'
+        pgpFingerprints:
+          type: array
+          minItems: 1
+          maxItems: 255
+          description: Present only when initialization received `pgp`. Upper-case hex fingerprint of the
+            primary key that can decrypt the share at the same position in `shares64`.
+          items:
+            type: string
+            pattern: ^[0-9A-F]{40}([0-9A-F]{24})?$
     Unseal:
       type: object
       additionalProperties: false
