@@ -5018,6 +5018,10 @@ components:
           type: string
         permissions:
           type: array
+          maxItems: 1024
+          description: Permission patterns Keeper resolved for the bearer token through
+            `GET /v1/keeper/control/me`, including negative entries prefixed with `-`. Keeper applies
+            its `auth.jwt.claims` settings, so Hub never reads permission claims itself.
           items:
             type: string
         displayName:
