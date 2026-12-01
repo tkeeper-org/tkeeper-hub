@@ -2,3 +2,4 @@
 !build/
 !build/quarkus-app/
 !build/quarkus-app/**
+!LICENSE.md

@@ -20,6 +20,7 @@
 !src/test/resources/approvers/names.json
 !src/test/resources/policies/**
 !openapi.yaml
+!LICENSE.md
 **/.env
 **/.env.*
 **/.npmrc

@@ -1,5 +1,30 @@
 FROM registry.access.redhat.com/ubi9/openjdk-25:1.24@sha256:164b98409ed54f6a5ebd31d628aed70b8b27613ba2ca5f5540675de0d016ad7c
 
+ARG HUB_VERSION=dev
+ARG HUB_RELEASE=1
+ARG HUB_REVISION=unknown
+
+LABEL name="tkeeper-hub" \
+      vendor="TKeeper Labs" \
+      maintainer="TKeeper Labs" \
+      version="${HUB_VERSION}" \
+      release="${HUB_RELEASE}" \
+      summary="TKeeper Hub backend" \
+      description="TKeeper Hub backend: the governed entry point to a TKeeper cluster for signing requests, approvals, Edict policies, REST and MCP clients." \
+      io.k8s.display-name="TKeeper Hub" \
+      io.k8s.description="TKeeper Hub backend: the governed entry point to a TKeeper cluster." \
+      io.openshift.tags="tkeeper,threshold-signing,hub" \
+      url="https://github.com/tkeeper-org/tkeeper-hub" \
+      vcs-ref="${HUB_REVISION}" \
+      org.opencontainers.image.title="tkeeper-hub" \
+      org.opencontainers.image.vendor="TKeeper Labs" \
+      org.opencontainers.image.version="${HUB_VERSION}" \
+      org.opencontainers.image.revision="${HUB_REVISION}" \
+      org.opencontainers.image.source="https://github.com/tkeeper-org/tkeeper-hub" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY LICENSE.md /licenses/LICENSE.md
+
 WORKDIR /deployments
 COPY build/quarkus-app/lib/ /deployments/lib/
 COPY build/quarkus-app/*.jar /deployments/
