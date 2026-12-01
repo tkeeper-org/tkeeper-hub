@@ -1,0 +1,32 @@
+version: 2
+
+# Gradle and npm are left out: their pins go through
+# gradle/verification-metadata.xml and the frontend dependency check,
+# which an automated bump would not update.
+updates:
+  # Red Hat rebuilds base images under the same tag, so the digest pins
+  # in the Dockerfiles go stale without any visible change.
+  - package-ecosystem: docker
+    directories:
+      - /src/main/docker
+      - /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
