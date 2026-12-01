@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/openjdk-25:1.24@sha256:164b98409ed54f6a5ebd31d628aed70b8b27613ba2ca5f5540675de0d016ad7c
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24@sha256:1db3895f42eecbabea53523a25da537901b7ce599c404e179c5e6e4cdf1cedef
 
 ARG HUB_VERSION=dev
 ARG HUB_RELEASE=1
