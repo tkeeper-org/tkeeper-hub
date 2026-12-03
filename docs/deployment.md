@@ -1,5 +1,9 @@
 # Deploy Hub
 
+Use the same Hub version for both images. The `io.tkeeper.keeper.tag` image
+label gives the matching Keeper release. Use the full image tag, such as
+`0.1.2-rc.1`, when deploying a release candidate.
+
 Build the backend and frontend images from the repository root.
 
 ```sh

@@ -5,8 +5,8 @@ name: Release
 # architecture and SLSA build provenance. Pushes to main publish nothing.
 #
 # A tag vX.Y.Z publishes X.Y.Z, X.Y (if this is the newest patch of X.Y) and latest
-# (if this is the newest release). X.Y.Z is never overwritten. Base images are
-# pinned by digest, so fresh base images ship as a new patch release.
+# (if this is the newest release). A tag vX.Y.Z-rc.N publishes only X.Y.Z-rc.N
+# and must precede vX.Y.Z. Published version tags are immutable.
 #
 # Untrusted build steps never hold registry credentials. Each image is built per
 # architecture on a native runner, pushed to a throwaway local registry, checked
@@ -16,7 +16,9 @@ name: Release
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
 
 permissions:
   contents: read
@@ -39,12 +41,14 @@ jobs:
     outputs:
       version: ${{ steps.plan.outputs.version }}
       revision: ${{ steps.plan.outputs.revision }}
+      keeper_tag: ${{ steps.plan.outputs.keeper_tag }}
       tags: ${{ steps.plan.outputs.tags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
+          submodules: recursive
       - name: Work out the version and tags
         id: plan
         env:
@@ -52,10 +56,13 @@ jobs:
         run: |
           set -euo pipefail
           version="${REF_NAME#v}"
-          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Version must look like 1.2.3, got '$version'"
+          pattern='^([0-9]+\.[0-9]+\.[0-9]+)(-rc\.[1-9][0-9]*)?$'
+          if ! [[ "$version" =~ $pattern ]]; then
+            echo "::error::Version must look like 1.2.3 or 1.2.3-rc.1, got '$version'"
             exit 1
           fi
+          base="${BASH_REMATCH[1]}"
+          candidate="${BASH_REMATCH[2]}"
           revision="$(git rev-parse --verify "refs/tags/v$version^{commit}")"
           if ! git merge-base --is-ancestor "$revision" origin/main; then
             echo "::error::Tag v$version points to $revision, which is not on main"
@@ -63,27 +70,51 @@ jobs:
           fi
           backend="$(git show "$revision:build.gradle" | sed -n "s/^version = '\(.*\)'$/\1/p")"
           frontend="$(git show "$revision:frontend/package.json" | jq -r .version)"
-          if [ "$backend" != "$version" ] || [ "$frontend" != "$version" ]; then
-            echo "::error::Tag v$version does not match build.gradle ($backend) and frontend/package.json ($frontend)"
+          if [ "$backend" != "$base" ] || [ "$frontend" != "$base" ]; then
+            echo "::error::Base version $base does not match build.gradle ($backend) and frontend/package.json ($frontend)"
             exit 1
           fi
 
-          releases="$(git tag --list 'v*' | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)$/\1/p' | sort -V)"
-          minor="${version%.*}"
-          tags="$version"
-          if [ "$(grep "^${minor//./\\.}\." <<<"$releases" | tail -n 1)" = "$version" ]; then
-            tags="$tags $minor"
+          if [ -n "$candidate" ] && git rev-parse --verify --quiet "refs/tags/v$base" > /dev/null; then
+            echo "::error::v$base already exists. Release candidates must come before the stable tag."
+            exit 1
           fi
-          if [ "$(tail -n 1 <<<"$releases")" = "$version" ]; then
-            tags="$tags latest"
+
+          keeper_tag="$(git show "$revision:gradle.properties" | sed -n 's/^keeperReleaseTag=//p')"
+          if ! [[ "$keeper_tag" == v* && "${keeper_tag#v}" =~ $pattern ]]; then
+            echo "::error::Set keeperReleaseTag in gradle.properties to a Keeper release tag."
+            exit 1
+          fi
+          keeper_revision="$(git rev-parse "$revision:external/tkeeper")"
+          keeper_tag_revision="$(git -C external/tkeeper rev-parse --verify --quiet "refs/tags/$keeper_tag^{commit}" || true)"
+          if [ "$keeper_tag_revision" != "$keeper_revision" ]; then
+            echo "::error::Keeper tag $keeper_tag must point to the pinned commit $keeper_revision."
+            exit 1
+          fi
+          if [ -z "$candidate" ] && [[ "$keeper_tag" == *-rc.* ]]; then
+            echo "::error::Stable Hub releases require a stable Keeper tag. The pin is $keeper_tag."
+            exit 1
+          fi
+
+          tags="$version"
+          if [ -z "$candidate" ]; then
+            releases="$(git tag --list 'v*' | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)$/\1/p' | sort -V)"
+            minor="${version%.*}"
+            if [ "$(grep "^${minor//./\\.}\." <<<"$releases" | tail -n 1)" = "$version" ]; then
+              tags="$tags $minor"
+            fi
+            if [ "$(tail -n 1 <<<"$releases")" = "$version" ]; then
+              tags="$tags latest"
+            fi
           fi
 
           {
             echo "version=$version"
             echo "revision=$revision"
+            echo "keeper_tag=$keeper_tag"
             echo "tags=$tags"
           } >> "$GITHUB_OUTPUT"
-          echo "Publishing $version from $revision as: $tags" >> "$GITHUB_STEP_SUMMARY"
+          echo "Publishing $version from $revision with Keeper $keeper_tag as: $tags" >> "$GITHUB_STEP_SUMMARY"
 
   backend-app:
     name: Backend application
@@ -162,12 +193,14 @@ jobs:
           ARCH: ${{ matrix.arch }}
           VERSION: ${{ needs.prepare.outputs.version }}
           REVISION: ${{ needs.prepare.outputs.revision }}
+          KEEPER_TAG: ${{ needs.prepare.outputs.keeper_tag }}
         run: |
           docker buildx build \
             --platform "linux/$ARCH" \
             --file "$DOCKERFILE" \
             --build-arg "HUB_VERSION=$VERSION" \
             --build-arg "HUB_REVISION=$REVISION" \
+            --label "io.tkeeper.keeper.tag=$KEEPER_TAG" \
             --provenance=false \
             --sbom=false \
             --output "type=image,name=$CANDIDATE,push=true,registry.insecure=true,oci-mediatypes=true" \
@@ -278,7 +311,7 @@ jobs:
           set -euo pipefail
           auth=(--authfile "$HOME/.docker/config.json")
           if skopeo inspect "${auth[@]}" --raw "docker://$REPOSITORY:$VERSION" > /dev/null 2>&1; then
-            echo "::error::$REPOSITORY:$VERSION already exists; publish a new patch release instead"
+            echo "::error::$REPOSITORY:$VERSION already exists. Publish a new version."
             exit 1
           fi
       - name: Push and tag
