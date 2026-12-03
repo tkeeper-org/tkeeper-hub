@@ -19,7 +19,8 @@ operation journal. Use Authorities to author and publish Edict policies.
 ## Development
 
 Use JDK 25 and Docker for the backend and Node.js 22.18+ or 24.x for the
-frontend. The repository pins TKeeper 4.3.0 in `external/tkeeper`.
+frontend. See `keeperReleaseTag` in [gradle.properties](gradle.properties)
+for the pinned Keeper release.
 
 ```sh
 git submodule update --init --recursive
@@ -33,6 +34,6 @@ dependency updates.
 
 [CI](.github/workflows/ci.yml) runs the backend checks and builds the frontend
 on Linux and macOS. The [integration test guide](integration-tests/README.md)
-runs the full release gate against a Keeper cluster. After changing the pinned
-Keeper version, [update Edict](frontend/README.md#update-edict) and run the
-integration tests.
+runs the full release gate against a Keeper cluster. When you change the Keeper
+pin, update `keeperReleaseTag` and [sync Edict](frontend/README.md#update-edict).
+Run the integration tests on the new pin.

@@ -18,6 +18,8 @@ sourceSets {
     main.java.srcDir layout.buildDirectory.dir('generated/jooq')
 }
 
+ext.anvilNatives = ['gmp', 'secp256k1', 'sodium'].collect { "org.exploit.anvil:natives-$it".toString() }
+
 dependencies {
     implementation platform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
     implementation platform('com.google.protobuf:protobuf-bom:4.36.0')
@@ -47,6 +49,8 @@ dependencies {
      'agentic-payments:ap2', 'agentic-payments:mc-vi'].each {
         implementation project(":edict:$it")
     }
+    anvilNatives.each { runtimeOnly it }
+
     testImplementation 'io.quarkus:quarkus-junit'
     testImplementation 'io.rest-assured:rest-assured'
     testImplementation 'org.testcontainers:testcontainers-postgresql'

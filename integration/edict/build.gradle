@@ -5,11 +5,13 @@ allprojects {
     repositories { mavenCentral() }
 }
 ext.antlrVersion = '4.13.2'
+
 subprojects {
     plugins.withId('java-library') {
         dependencies {
             api platform('com.fasterxml.jackson:jackson-bom:2.22.4')
-            api platform('org.exploit.signet:bom:0.1.4')
+            api platform('org.exploit.anvil:bom:0.4.1')
+            api platform('org.exploit.signet:bom:0.1.6')
             testImplementation platform('org.junit:junit-bom:6.0.0')
             testImplementation 'org.junit.jupiter:junit-jupiter'
             testImplementation project(':edict:core')
