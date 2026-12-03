@@ -287,6 +287,7 @@ export function actor(value: Json): Actor {
     issuer: row.issuer,
     subject: row.subject,
     permissions: strings(row.permissions),
+    ...(Array.isArray(row.limit) ? { limit: strings(row.limit) } : {}),
     ...(typeof row.displayName === 'string' && row.displayName ? { displayName: row.displayName } : {})
   };
 }

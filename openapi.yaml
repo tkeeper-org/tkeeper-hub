@@ -5190,12 +5190,20 @@ components:
           type: string
         subject:
           type: string
+          description: The Keeper subject, including the configured issuer prefix if present.
         permissions:
           type: array
           maxItems: 1024
           description: Permission patterns Keeper resolved for the bearer token through
             `GET /v1/keeper/control/me`, including negative entries prefixed with `-`. Keeper applies
             its `auth.jwt.claims` settings, so Hub never reads permission claims itself.
+          items:
+            type: string
+        limit:
+          type: array
+          maxItems: 1024
+          description: Optional permission ceiling from Keeper. An action must match both lists.
+            An empty limit denies every action that requires a permission.
           items:
             type: string
         displayName:

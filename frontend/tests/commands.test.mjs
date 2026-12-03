@@ -161,6 +161,14 @@ test('API objects are checked before values reach rendered children', () => {
   assert.equal(fieldLabel('toString'), 'To String');
 });
 
+test('session decoding preserves a permission limit, including an empty one', () => {
+  const session = { issuer: 'https://idp.partner.example', subject: 'partner:alice', permissions: ['tkeeper.*.*'] };
+
+  assert.deepEqual(actor(session), session);
+  assert.deepEqual(actor({ ...session, limit: [] }), { ...session, limit: [] });
+  assert.deepEqual(actor({ ...session, limit: ['tkeeper.approvers.read'] }).limit, ['tkeeper.approvers.read']);
+});
+
 test('schema-driven commands retain constant bindings and require input', () => {
   const schema = exampleSchema('treasury');
 

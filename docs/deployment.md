@@ -26,6 +26,7 @@ paths to enable HTTPS on port 8443 for REST, MCP, and OCI clients.
 | `HUB_TRUST_CA_FILE` | Optional PEM bundle of additional trusted CAs for OIDC and Keeper peers in `secret` mode |
 | `HUB_OIDC_ISSUER` | Base URL used to fetch OIDC discovery metadata. This can be an internal URL |
 | `HUB_OIDC_TOKEN_ISSUER` | Public issuer. Must match the access token's `iss` claim. Defaults to the discovered issuer |
+| `HUB_OIDC_SUBJECT_PREFIX` | Optional prefix for subjects from the primary issuer. Match Keeper's `subject-prefix` |
 | `HUB_OIDC_CLIENT_ID` | OIDC client ID. Default is `tkeeper-hub` |
 | `HUB_OIDC_AUDIENCE` | Access token audience. Default is `tkeeper` |
 | `HUB_MCP_ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call MCP |
@@ -143,3 +144,32 @@ advertise the public issuer and browser endpoints. Serve the token and JWKS
 endpoints on the public issuer's origin. Hub fetches the advertised JWKS URL.
 
 Passkeys for approvals need HTTPS, or `localhost` during development.
+
+### Additional issuers
+
+The web app signs in with the primary issuer. REST and MCP also accept
+bearer JWTs from the issuers configured in `config/application.properties`.
+Set `HUB_OIDC_TOKEN_ISSUER` explicitly when you add another issuer.
+
+```properties
+hub.oidc.issuers[0].issuer=https://idp.partner.example/realm
+hub.oidc.issuers[0].auth-server-url=https://idp.partner.example/realm
+hub.oidc.issuers[0].audience=tkeeper-partner
+hub.oidc.issuers[0].subject-prefix=partner:
+hub.oidc.issuers[0].required-claims.workload=partner-api
+```
+
+Give each issuer a unique `issuer` and configure the same audience and
+subject prefix in Keeper. Set `required-claims` when the issuer must
+include additional claims. For a provider with JWKS and no discovery,
+set `jwks-path` to an HTTPS URL or a path relative to `auth-server-url`.
+Hub verifies signatures with the selected issuer's keys and uses
+`HUB_TRUST_CA_FILE` for private CAs.
+
+At most one issuer may omit `subject-prefix`. Each prefix must be unique.
+A prefix cannot start with another issuer's prefix. Hub rejects an
+unprefixed subject that starts with a configured prefix. Changing a
+prefix changes the subject used to find existing operations and invitations.
+
+Set the permission ceiling for each partner in Keeper. See
+[Permissions](permissions.md).

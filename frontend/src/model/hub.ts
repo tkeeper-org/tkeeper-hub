@@ -104,6 +104,7 @@ export interface Actor {
   subject: string;
   displayName?: string;
   permissions: string[];
+  limit?: string[];
 }
 export type KeyAction = 'create' | 'refresh' | 'rotate' | 'destroy' | 'sign';
 export type Page =
