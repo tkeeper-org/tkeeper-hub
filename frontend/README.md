@@ -16,7 +16,7 @@ node config/check-dependencies.mjs
 npm ci --ignore-scripts
 npm run build
 HUB_BACKEND_URL=http://127.0.0.1:8080 \
-HUB_OIDC_ISSUER=https://sso.example/realms/tkeeper npm start
+HUB_OIDC_TOKEN_ISSUER=https://sso.example/realms/tkeeper npm start
 ```
 
 Open `http://localhost:4173`. For development, set the same variables when
@@ -37,6 +37,8 @@ Verify the package files against `SHA256SUMS` and use the environment variables
 from [Deploy Hub](../docs/deployment.md#frontend).
 
 ## Checks and dependency updates
+
+The HTTPS server tests use `openssl` to generate temporary certificates.
 
 ```sh
 npm run check

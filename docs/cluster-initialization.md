@@ -26,9 +26,8 @@ sending the request. Save or hand out the unseal shares that Keeper returns.
 For REST, send `POST /v1/system/initialize?peerId=acme-2` with an empty JSON
 object.
 
-**System** marks a peer whose settings differ from the manifest, and Hub turns
-off key operations until they match. See
-[expected setup](cluster-manifest.md#expected-setup).
+**System** marks a peer whose settings differ from the manifest. See
+[expected setup](cluster-manifest.md#expected-setup) for the settings to check.
 
 ## Encrypt unseal shares to custodians
 

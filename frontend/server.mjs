@@ -1,6 +1,7 @@
 import { createServer, request as httpRequest } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { request as httpsRequest } from 'node:https';
+import { once } from 'node:events';
+import { createServer as createHttpsServer, request as httpsRequest } from 'node:https';
 import { readFile, realpath } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,8 @@ import { backendOrigin, isWorkerAsset, OPERATION_ICON_FILES, securityHeaders } f
 const DEFAULT_DIST = fileURLToPath(new URL('./dist', import.meta.url));
 const BODY_LIMIT = 12 * 1024 * 1024;
 const MAX_PATH_LENGTH = 8192;
+const LOOPBACK = '127.0.0.1';
+const TLS_RELOAD_PERIOD = 30_000;
 
 const REQUEST_HEADERS = ['accept', 'authorization', 'content-type', 'idempotency-key', 'if-match', 'last-event-id'];
 const RESPONSE_HEADERS = ['etag', 'warning', 'retry-after', 'x-hub-session', 'x-expires-at', 'x-op-id', 'x-op-hash64'];
@@ -43,13 +46,14 @@ export function createFrontendServer({
   backend = 'http://127.0.0.1:8080',
   dist = DEFAULT_DIST,
   publicOrigin = '',
-  issuer = ''
+  issuer = '',
+  tls
 } = {}) {
   const target = new URL(backendOrigin(backend));
   const external = publicOrigin ? new URL(backendOrigin(publicOrigin)) : null;
   const root = resolve(dist);
 
-  const server = createServer((req, res) => {
+  const handler = (req, res) => {
     const styleNonce = randomBytes(16).toString('base64');
     const worker = isWorkerAsset((req.url ?? '').split('?')[0]);
 
@@ -58,7 +62,8 @@ export function createFrontendServer({
     }
 
     void handle(req, res, styleNonce).catch(() => upstreamUnavailable(req, res));
-  });
+  };
+  const server = tls ? createHttpsServer(tls, handler) : createServer(handler);
 
   server.requestTimeout = 60_000;
   server.headersTimeout = 15_000;
@@ -81,7 +86,8 @@ export function createFrontendServer({
     }
 
     const origin = req.headers.origin;
-    const expectedOrigin = external?.host === req.headers.host ? external.origin : `http://${req.headers.host}`;
+    const protocol = req.socket.encrypted ? 'https' : 'http';
+    const expectedOrigin = external?.host === req.headers.host ? external.origin : `${protocol}://${req.headers.host}`;
 
     if (origin && origin !== expectedOrigin && origin !== external?.origin) return reply(res, 403, 'INVALID_ORIGIN');
 
@@ -244,19 +250,91 @@ function reply(res, status, error, outcome) {
   res.end(JSON.stringify({ error, ...(outcome ? { outcome } : {}) }));
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? 4173);
-  const bind = process.env.HUB_FRONTEND_BIND ?? '127.0.0.1';
+export async function startFrontend({ env = process.env, dist = DEFAULT_DIST, reloadPeriod = TLS_RELOAD_PERIOD } = {}) {
+  const bind = env.HUB_FRONTEND_BIND ?? LOOPBACK;
+  const port = listenPort(env.PORT ?? '4173', 'PORT');
+  const certFile = env.HUB_TLS_CERT_FILE;
+  const keyFile = env.HUB_TLS_KEY_FILE;
 
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be between 1 and 65535');
+  if ((!certFile && bind !== LOOPBACK) || Boolean(certFile) !== Boolean(keyFile)) {
+    throw new Error('HUB_TLS_CERT_FILE and HUB_TLS_KEY_FILE are required for frontend HTTPS');
+  }
+  if (certFile && env.PUBLIC_ORIGIN && new URL(env.PUBLIC_ORIGIN).protocol !== 'https:') {
+    throw new Error('PUBLIC_ORIGIN must use HTTPS when frontend TLS is configured');
+  }
 
-  await readFile(resolve(DEFAULT_DIST, 'index.html'));
+  await readFile(resolve(dist, 'index.html'));
 
-  const server = createFrontendServer({
-    backend: process.env.HUB_BACKEND_URL,
-    publicOrigin: process.env.PUBLIC_ORIGIN,
-    issuer: process.env.HUB_OIDC_ISSUER
+  const loadTls = async () => {
+    const [cert, key] = await Promise.all([readFile(certFile), readFile(keyFile)]);
+
+    return { cert, key };
+  };
+  const tls = certFile ? await loadTls() : null;
+  const options = { backend: env.HUB_BACKEND_URL, dist, issuer: env.HUB_OIDC_TOKEN_ISSUER || env.HUB_OIDC_ISSUER };
+  const https = tls ? createFrontendServer({ ...options, publicOrigin: env.PUBLIC_ORIGIN, tls }) : null;
+  const evaluation = createFrontendServer(options);
+  const evaluationPort = listenPort(env.HUB_FRONTEND_EVALUATION_PORT ?? String(https ? 4174 : port), 'HUB_FRONTEND_EVALUATION_PORT');
+
+  try {
+    if (https) await listen(https, port, bind);
+
+    await listen(evaluation, evaluationPort, LOOPBACK);
+  } catch (failure) {
+    https?.close();
+
+    throw failure;
+  }
+
+  if (https) reloadTls(https, loadTls, tls, reloadPeriod);
+
+  return { https, evaluation };
+}
+
+function reloadTls(server, load, current, period) {
+  let timer = setTimeout(reload, period).unref();
+  let closed = false;
+
+  server.once('close', () => {
+    closed = true;
+    clearTimeout(timer);
   });
 
-  server.listen(port, bind, () => process.stdout.write(`TKeeper Hub frontend listens on ${bind}:${port}\n`));
+  async function reload() {
+    try {
+      const next = await load();
+
+      if (!closed && (!current.cert.equals(next.cert) || !current.key.equals(next.key))) {
+        server.setSecureContext(next);
+        current = next;
+      }
+    } catch (failure) {
+      console.warn('Frontend TLS reload failed. Keeping the current certificate.', failure.message);
+    } finally {
+      if (!closed) timer = setTimeout(reload, period).unref();
+    }
+  }
+}
+
+async function listen(server, port, hostname) {
+  server.listen(port, hostname);
+
+  await once(server, 'listening');
+}
+
+function listenPort(value, name) {
+  if (!/^\d+$/.test(value) || Number(value) > 65535) throw new Error(`${name} must be a port number`);
+
+  return Number(value);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { https, evaluation } = await startFrontend();
+
+  for (const [protocol, server] of [['HTTPS', https], ['evaluation HTTP', evaluation]]) {
+    if (!server) continue;
+
+    const { address, port } = server.address();
+    process.stdout.write(`TKeeper Hub frontend ${protocol} listens on ${address}:${port}\n`);
+  }
 }

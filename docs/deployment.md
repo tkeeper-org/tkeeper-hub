@@ -1,10 +1,9 @@
 # Deploy Hub
 
-Hub has a backend and a frontend. The backend connects to Keeper and keeps
-operations in PostgreSQL. The frontend serves the web app. Build both images
-from the repository root.
+Build the backend and frontend images from the repository root.
 
 ```sh
+git submodule update --init --recursive
 ./gradlew :quarkusBuild
 docker build -f src/main/docker/Dockerfile.jvm -t tkeeper-hub .
 docker build -f frontend/Dockerfile -t tkeeper-hub-frontend .
@@ -14,7 +13,8 @@ docker build -f frontend/Dockerfile -t tkeeper-hub-frontend .
 
 The backend needs PostgreSQL 18 with the `pg_trgm` extension, or a database
 user allowed to install it. Hub applies its schema at startup. It listens on
-port 8080.
+`127.0.0.1:8080` over HTTP for the frontend in the same pod. Set both PEM
+paths to enable HTTPS on port 8443 for REST, MCP, and OCI clients.
 
 | Variable | Value |
 | --- | --- |
@@ -22,19 +22,39 @@ port 8080.
 | `HUB_DATABASE_USER`, `HUB_DATABASE_PASSWORD` | Database credentials |
 | `HUB_CLUSTER_MANIFEST` | Path of the [cluster manifest](cluster-manifest.md) |
 | `HUB_KEEPER_COORDINATOR_URL` | Origin of one Keeper, used instead of a manifest for development |
-| `HUB_OIDC_ISSUER` | SSO issuer URL |
+| `HUB_TLS_CERT_FILE`, `HUB_TLS_KEY_FILE` | PEM certificate chain and unencrypted private key for HTTPS |
+| `HUB_TRUST_CA_FILE` | Optional PEM bundle of additional trusted CAs for OIDC and Keeper peers in `secret` mode |
+| `HUB_OIDC_ISSUER` | Base URL used to fetch OIDC discovery metadata. This can be an internal URL |
+| `HUB_OIDC_TOKEN_ISSUER` | Public issuer. Must match the access token's `iss` claim. Defaults to the discovered issuer |
 | `HUB_OIDC_CLIENT_ID` | OIDC client ID. Default is `tkeeper-hub` |
 | `HUB_OIDC_AUDIENCE` | Access token audience. Default is `tkeeper` |
 | `HUB_MCP_ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call MCP |
-| `HUB_KEEPER_TRUST_STORE_PATH`, `HUB_KEEPER_TRUST_STORE_PASSWORD` | PKCS12 trust store for peers with `publicTls.mode: secret` |
 | `HUB_OCI_ORIGIN` | Hub HTTPS origin for authority references, reachable from every Keeper peer |
 | `HUB_OCI_REPOSITORY` | Authority repository. Default is `tkeeper/authorities` |
 | `HUB_OCI_PULL_USERNAME`, `HUB_OCI_PULL_PASSWORD` | Service credentials for OCI reads. Required with `HUB_OCI_ORIGIN` |
 
-Hub accepts a peer only when it presents the key that the cluster manifest
-pins. See [peer identity](cluster-manifest.md#peer-identity).
+Hub uses the default JVM CAs and the optional `HUB_TRUST_CA_FILE` bundle to
+verify certificates and hostnames on outbound HTTPS connections to OIDC
+providers and Keeper peers in `publicTls.mode: secret`. Hub reads the bundle
+at startup. Restart the backend to apply changes to the bundle.
+
+In `self` mode, Hub checks the peer's key against the manifest. See
+[peer identity](cluster-manifest.md#peer-identity).
 
 For HTTP connections to a local Keeper, set `HUB_KEEPER_ALLOW_LOOPBACK_HTTP=true`.
+
+For PostgreSQL TLS, configure the [JDBC URL](https://jdbc.postgresql.org/documentation/ssl/).
+To verify the database certificate and hostname against a private CA, use
+`jdbc:postgresql://db.example:5432/hub?sslmode=verify-full&sslrootcert=/run/db/ca.pem`.
+
+### Certificate rotation
+
+The backend and frontend reread their certificate and key every 30 seconds.
+Mount the directory containing both PEM files. For Kubernetes Secrets, mount
+the Secret volume without `subPath` so Kubernetes can update the mounted files.
+Update the pair together. If the new files are unreadable or the key and
+certificate don't match, the listener logs the reload error and serves the
+previous certificate.
 
 ## Authority registry
 
@@ -60,16 +80,13 @@ When Keeper rejects the registry before connecting, check its
 ## Replicas and load balancing
 
 Run as many backend replicas as you need. Point all of them at the same
-database and give them the same manifest, SSO, and registry settings. Hub keeps
-operations, approvals, and invitations in the database, so any replica can
-serve any request and a restart loses nothing. A saved operation runs once,
-even when several replicas pick it up.
+database and give them the same manifest, SSO, and registry settings. Any replica
+can serve published artifacts, operations, approvals, and invitations from the
+shared database.
 
-The load balancer doesn't need sticky routing. Configure it to:
-
-- forward the `Authorization`, `Origin`, `Idempotency-Key`, `Last-Event-ID`,
-  `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `Accept` headers unchanged;
-- stream `text/event-stream` responses from `/v1/operations/{operationId}/events`
+- Forward the `Authorization`, `Origin`, `Idempotency-Key`, `Last-Event-ID`,
+  `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `Accept` headers unchanged.
+- Stream `text/event-stream` responses from `/v1/operations/{operationId}/events`
   without buffering, with a read timeout longer than 30 seconds.
 
 An event stream closes after 30 seconds. The client reconnects with
@@ -78,38 +95,51 @@ An event stream closes after 30 seconds. The client reconnects with
 
 ## Frontend
 
-Run the frontend image behind an HTTPS reverse proxy.
+The frontend serves HTTPS on port 4173 by default. In the same pod, it uses
+`http://127.0.0.1:8080` for backend requests. The following example uses a
+backend at a separate HTTPS origin.
 
 ```sh
 docker run -d --name tkeeper-hub-frontend --restart unless-stopped \
   --read-only \
-  -p 127.0.0.1:4173:4173 \
+  -p 4173:4173 \
+  --mount type=bind,src=/etc/tkeeper/frontend-tls,dst=/run/tls,readonly \
+  -e HUB_TLS_CERT_FILE=/run/tls/tls.crt \
+  -e HUB_TLS_KEY_FILE=/run/tls/tls.key \
   -e PUBLIC_ORIGIN=https://hub.example \
   -e HUB_BACKEND_URL=https://hub-api.example \
-  -e HUB_OIDC_ISSUER=https://sso.example/realms/tkeeper \
+  -e HUB_OIDC_TOKEN_ISSUER=https://sso.example/realms/tkeeper \
   tkeeper-hub-frontend
 ```
 
 | Variable | Value |
 | --- | --- |
 | `PUBLIC_ORIGIN` | Public URL of the web app |
-| `HUB_BACKEND_URL` | Backend URL. Use `http://127.0.0.1:8080` when both containers share a network namespace |
-| `HUB_OIDC_ISSUER` | SSO issuer URL, the same as the backend's |
+| `PORT` | HTTPS port. Defaults to `4173` |
+| `HUB_TLS_CERT_FILE`, `HUB_TLS_KEY_FILE` | Frontend PEM certificate chain and unencrypted private key |
+| `HUB_FRONTEND_EVALUATION_PORT` | HTTP port on `127.0.0.1` for evaluation. Defaults to `4174` with TLS and to `PORT` for a local run without TLS |
+| `HUB_BACKEND_URL` | Backend origin. Defaults to `http://127.0.0.1:8080` |
+| `HUB_OIDC_TOKEN_ISSUER` | Public SSO issuer URL for browser requests. Falls back to `HUB_OIDC_ISSUER` |
 | `NODE_EXTRA_CA_CERTS` | Path of a mounted CA certificate for a backend behind a private CA |
 
-Forward requests to port 4173 with the public `Host` header. Don't cache
-authenticated responses or log credentials and request bodies.
+If you use a reverse proxy, forward HTTPS requests to port 4173 with the
+public `Host` header. Don't cache authenticated responses or log credentials
+and request bodies. For local evaluation without PEM files, set
+`HUB_FRONTEND_BIND=127.0.0.1`.
 
 ## SSO client
 
-Register an OIDC public client with Authorization Code and PKCE S256. Allow the
-exact frontend origin and these redirects:
+Register an OIDC public client with Authorization Code and PKCE S256. Allow
+the exact frontend origin and these redirect paths.
 
-- sign-in: `/auth/callback` and `/auth/popup`;
-- sign-out: `/auth/signed-out`.
+- Sign-in uses `/auth/callback` and `/auth/popup`.
+- Sign-out uses `/auth/signed-out`.
 
-Access tokens must include the audience from `HUB_OIDC_AUDIENCE`. Keeper must
-trust the same issuer, because Hub forwards each user's token to Keeper. See
-[permissions](permissions.md).
+Access tokens from the primary issuer must include the audience from
+`HUB_OIDC_AUDIENCE`. Configure Keeper to accept tokens from that issuer.
+
+If Hub fetches discovery from an internal address, configure the provider to
+advertise the public issuer and browser endpoints. Serve the token and JWKS
+endpoints on the public issuer's origin. Hub fetches the advertised JWKS URL.
 
 Passkeys for approvals need HTTPS, or `localhost` during development.

@@ -12,6 +12,7 @@ const springCurve = `linear(${[0, ...spring.slice(1, -1).map((point) => Number(p
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'HUB_');
+  const issuer = process.env.HUB_OIDC_TOKEN_ISSUER || env.HUB_OIDC_TOKEN_ISSUER || process.env.HUB_OIDC_ISSUER || env.HUB_OIDC_ISSUER;
   return {
     plugins: [productionBuildGuard()],
     define: { __HUB_SPRING_CURVE__: JSON.stringify(springCurve) },
@@ -24,7 +25,7 @@ export default defineConfig(({ mode, command }) => {
     server: {
       host: '127.0.0.1', port: 5173, strictPort: true,
       allowedHosts: ['localhost'], cors: false,
-      headers: securityHeaders(true, process.env.HUB_OIDC_ISSUER || env.HUB_OIDC_ISSUER),
+      headers: securityHeaders(true, issuer),
       fs: { strict: true, allow: [fileURLToPath(new URL('.', import.meta.url))] },
       proxy: Object.fromEntries(['/v1/', '/auth/config'].map(path => [path, { target: backendOrigin(process.env.HUB_BACKEND_URL || env.HUB_BACKEND_URL), changeOrigin: true, secure: true, followRedirects: false }]))
     },

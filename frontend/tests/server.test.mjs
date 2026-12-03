@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createServer, request } from 'node:http';
-import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
+import { request as httpsRequest } from 'node:https';
+import { mkdtemp, mkdir, readFile, rename, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { createFrontendServer } from '../server.mjs';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createFrontendServer, startFrontend } from '../server.mjs';
 import { backendOrigin } from '../config/security.mjs';
 
 async function listen(server) {
@@ -42,6 +45,118 @@ test('backend origin rejects external cleartext, paths, credentials and query st
   assert.equal(backendOrigin('https://keeper.example'), 'https://keeper.example');
   assert.equal(backendOrigin('http://127.0.0.1:8080'), 'http://127.0.0.1:8080');
 });
+
+test('frontend HTTPS reloads PEM and evaluation HTTP accepts only local requests', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'tkeeper-frontend-tls-'));
+  const active = join(directory, 'active');
+  const original = await makeIdentity(directory, 'original', 1);
+  const next = await makeIdentity(directory, 'next', 2);
+  const origin = 'https://hub.example';
+  const issuer = 'https://sso.example/issuer';
+
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(join(directory, 'index.html'), '<html><head></head><body>Frontend</body></html>');
+  await symlink(original, active);
+
+  const { https, evaluation } = await startFrontend({
+    dist: directory,
+    reloadPeriod: 20,
+    env: {
+      PORT: '0',
+      HUB_FRONTEND_BIND: '0.0.0.0',
+      HUB_FRONTEND_EVALUATION_PORT: '0',
+      HUB_TLS_CERT_FILE: join(active, 'tls.crt'),
+      HUB_TLS_KEY_FILE: join(active, 'tls.key'),
+      PUBLIC_ORIGIN: origin,
+      HUB_OIDC_ISSUER: 'https://internal.example/discovery',
+      HUB_OIDC_TOKEN_ISSUER: issuer
+    }
+  });
+
+  t.after(() => Promise.all([https, evaluation].map((server) => new Promise((resolve) => server.close(resolve)))));
+
+  const ca = await Promise.all([original, next].map((path) => readFile(join(path, 'tls.crt'))));
+  const url = `http://127.0.0.1:${evaluation.address().port}`;
+  const secure = () => tlsRequest(https.address().port, ca, { host: new URL(origin).host, origin });
+
+  assert.equal(https.address().address, '0.0.0.0');
+  assert.equal(evaluation.address().address, '127.0.0.1');
+  assert.notEqual(https.address().port, evaluation.address().port);
+  assert.equal((await raw(url, '/')).status, 200);
+  assert.equal((await raw(url, '/', { host: new URL(origin).host })).status, 403);
+  assert.equal((await raw(url, '/', { origin })).status, 403);
+
+  const initial = await secure();
+
+  assert.equal(initial.status, 200);
+  assert.equal(initial.serial, '01');
+  assert.match(initial.csp, /connect-src 'self' https:\/\/sso\.example/);
+  assert.doesNotMatch(initial.csp, /internal\.example/);
+
+  const warned = t.mock.method(console, 'warn', () => {});
+
+  await writeFile(join(original, 'tls.key'), await readFile(join(next, 'tls.key')));
+  await retryAssertion(() => assert.ok(warned.mock.callCount() > 0));
+  assert.equal((await secure()).serial, '01');
+
+  const staging = join(directory, 'staging');
+
+  await symlink(next, staging);
+  await rename(staging, active);
+
+  await retryAssertion(async () => {
+    const updated = await secure();
+
+    assert.equal(updated.status, 200);
+    assert.equal(updated.serial, '02');
+  });
+});
+
+test('frontend refuses external cleartext and an incomplete TLS configuration', async () => {
+  for (const env of [{ HUB_FRONTEND_BIND: '0.0.0.0' }, { HUB_TLS_CERT_FILE: 'cert.pem' }, { HUB_TLS_KEY_FILE: 'key.pem' }]) {
+    await assert.rejects(startFrontend({ env }), /HUB_TLS_CERT_FILE and HUB_TLS_KEY_FILE/);
+  }
+});
+
+async function makeIdentity(root, name, serial) {
+  const path = join(root, name);
+
+  await mkdir(path);
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1',
+    '-nodes', '-days', '2', '-subj', `/CN=${name}`, '-addext', 'subjectAltName=IP:127.0.0.1,DNS:hub.example',
+    '-set_serial', String(serial), '-keyout', join(path, 'tls.key'), '-out', join(path, 'tls.crt')],
+  { stdio: 'pipe' });
+
+  return path;
+}
+
+function tlsRequest(port, ca, headers) {
+  return new Promise((resolve, reject) => {
+    const req = httpsRequest({ hostname: '127.0.0.1', port, ca, headers, agent: false }, (res) => {
+      const { serialNumber } = res.socket.getPeerCertificate();
+
+      res.resume();
+      res.on('end', () => resolve({ status: res.statusCode, serial: serialNumber, csp: res.headers['content-security-policy'] }));
+    });
+
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function retryAssertion(check) {
+  const deadline = Date.now() + 2000;
+
+  for (;;) {
+    try {
+      return await check();
+    } catch (failure) {
+      if (Date.now() >= deadline) throw failure;
+
+      await delay(20);
+    }
+  }
+}
 
 test('production server serves only build assets and isolates the upstream', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'tkeeper-frontend-'));

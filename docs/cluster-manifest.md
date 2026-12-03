@@ -85,27 +85,15 @@ pin in the manifest.
 
 With `publicTls.mode: secret`, the public API uses a certificate from a
 certificate authority. Hub ignores the identity settings and checks the
-certificate against the system trust store, or `HUB_KEEPER_TRUST_STORE_PATH`
-when it's set.
+certificate and hostname using the system CAs and any additional CAs in
+`HUB_TRUST_CA_FILE`.
 
 ## Expected setup
 
-For every peer Hub compares the manifest with what the peer reports:
-
-| Deviation | Peer reports | Manifest value |
-| --- | --- | --- |
-| `keeperId` | `GET /v1/keeper/peerId` | `id` |
-| `threshold`, `totalPeers` | `GET /v2/keeper/config` | `cluster.threshold`, number of peers |
-| `sealProvider` | seal provider in status or config | `shamir` when `seal.shamir` is set |
-| `shamirTotal`, `shamirThreshold` | unseal progress in `GET /v1/keeper/system/status` | `seal.shamir` |
-
-Values a peer hasn't reported yet don't count as deviations. Any deviation sets
-the cluster's `configurationStatus` to `MISMATCH` with `manifest` in
-`mismatches`, which turns off key operations. **System** shows what the peer
-reported next to the manifest value.
-
-`GET /v1/system/peers` returns the comparison for each peer in `expected`,
-`deviations`, `sealShares` and `identity`.
+In **System**, compare the settings reported by each peer with the manifest.
+Hub checks the peer ID, quorum, and any configured Shamir settings.
+A mismatch makes signing unavailable in the web app.
+REST clients can read the comparison through `GET /v1/system/peers`.
 
 ## Initialization
 
@@ -132,5 +120,5 @@ initialization form shows one key slot for each share.
 | Hub doesn't start: `Configure either hub.cluster.manifest or hub.keeper.coordinator-url, not both` | Both peer sources are set | Remove `HUB_KEEPER_COORDINATOR_URL` |
 | A peer waits for its certificate | `certificateFile` is missing, unreadable, or not one PEM certificate | The file at `certificateFile` |
 | A peer presented a different key | The peer key differs from the pin | Whether the peer was rebuilt; update the manifest or investigate |
-| Every peer is unavailable with `publicTls.mode: secret` | Hub doesn't trust the certificate authority | `HUB_KEEPER_TRUST_STORE_PATH` |
+| Every peer is unavailable with `publicTls.mode: secret` | Hub doesn't trust the certificate authority | `HUB_TRUST_CA_FILE` |
 | A peer differs from the cluster manifest | The peer runs other quorum or seal settings | The peer deployment values for that peer |

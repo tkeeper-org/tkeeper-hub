@@ -21,7 +21,7 @@ RUN --network=none --mount=type=bind,from=inputs,source=/workspace,target=/works
 
 FROM node-build AS verify
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends chromium \
+    && apt-get install -y --no-install-recommends chromium openssl \
     && rm -rf /var/lib/apt/lists/* \
     && printf '%s\n' '#!/bin/sh' 'exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage "$@"' > /usr/local/bin/chromium-build-test \
     && chmod 0555 /usr/local/bin/chromium-build-test \
