@@ -712,8 +712,8 @@
     "sha256": "d422198686140c9f118b604f12155214be13c0c5e5bd1ff60e7c15a88130ece6"
   },
   "node_modules/terser": {
-    "version": "5.51.2",
-    "sha256": "cd850b06aa03fa20bcbd049ad91ca916eb62025e73938915c1f2a7ccec08337e"
+    "version": "5.51.3",
+    "sha256": "9e96d2a2a6320c2dd58d1ca80792dbe1fac51c363e745e12c09d1b607fa90e35"
   },
   "node_modules/terser-webpack-plugin": {
     "version": "5.6.1",
@@ -788,8 +788,8 @@
     "sha256": "d6d958d2175e729f49c5f4fd5bab172cf59fdab90cf43a84e479ea0a8327ea2b"
   },
   "node_modules/ws": {
-    "version": "8.21.0",
-    "sha256": "44fac080a46045d2ae93bb52cfc559f8fb6ae6f42469160e72671255766c394e"
+    "version": "8.23.0",
+    "sha256": "eab1d3fd503e13de98f2d20fc5e73002b63f8228eefcc38bf62976d2bd326ee7"
   },
   "node_modules/xml-name-validator": {
     "version": "5.0.0",
