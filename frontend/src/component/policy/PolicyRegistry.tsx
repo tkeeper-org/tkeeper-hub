@@ -90,7 +90,7 @@ export function PolicyRegistry({
     return (
       <div class="table-surface">
         <Empty icon="server" title="Registry unavailable">
-          Configure a registry to browse and import authorities. Drafts remain available in the library.
+          Configure the Hub OCI address to browse and import published authorities.
         </Empty>
       </div>
     );

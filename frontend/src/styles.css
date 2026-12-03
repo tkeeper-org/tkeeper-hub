@@ -2725,10 +2725,6 @@ textarea.policy-source-input {
 .policy-registry-detail {
   min-width: 0;
 }
-.policy-publication-state {
-  font-size: 12px;
-  color: light-dark(#507563, #c6c6c6);
-}
 .policy-registry-heading {
   color: light-dark(#7e8490, #a8a8a8);
   font-size: 13px;

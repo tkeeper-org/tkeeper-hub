@@ -30,28 +30,20 @@ const release = (version, oci = `oci://registry.example/policies@sha256:${versio
 
 const result = (body) => ({ status: 200, body, etag: null, warnings: [] });
 
-test('latest publication uses publication time even when an older prepared release was retried', () => {
+test('latest publication uses publication time in any input order', () => {
   const old = release('1');
   const recent = { ...release('2'), publishedAt: '2026-10-02T00:00:00Z' };
-  const pending = { ...release('3'), state: 'PENDING', publishedAt: null, createdAt: '2026-10-04T00:00:00Z' };
 
-  for (const rows of [
-    [old, recent, pending],
-    [pending, recent, old],
-    [recent, old]
-  ])
+  for (const rows of [[old, recent], [recent, old]])
     assert.equal(latestPublishedVersion(rows), recent);
 
-  const retried = { ...old, publishedAt: '2026-10-05T00:00:00Z' };
-
-  assert.equal(latestPublishedVersion([recent, pending, retried]), retried);
-  assert.equal(latestPublishedVersion([pending]), null);
+  assert.equal(latestPublishedVersion([]), null);
 });
 
-test('a proposed next version uses integers and avoids every published or pending version', () => {
+test('a proposed next version uses integers and avoids every published version', () => {
   assert.equal(nextPolicyVersion([release('1'), release('2')], '2'), '3');
   assert.equal(nextPolicyVersion([release('1.0.0')], '1.0.0'), '2');
-  assert.equal(nextPolicyVersion([release('1'), { ...release('8'), state: 'PENDING' }], '2'), '9');
+  assert.equal(nextPolicyVersion([release('1'), release('8')], '2'), '9');
   assert.equal(nextPolicyVersion([release('9007199254740993')], '9007199254740993'), '9007199254740994');
 });
 

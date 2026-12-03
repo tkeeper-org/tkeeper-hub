@@ -100,7 +100,7 @@ export function policyPage<T>(decode: (value: Json) => T): (value: Json) => Poli
 export function policyVersion(value: Json): PolicyVersion {
   const row = object(value);
 
-  if (row.state !== 'PENDING' && row.state !== 'PUBLISHED')
+  if (row.state !== 'PUBLISHED')
     throw new Error('The Hub returned an unknown publication state.');
 
   return {
@@ -115,7 +115,7 @@ export function policyVersion(value: Json): PolicyVersion {
     digest: requiredText(row.digest),
     state: row.state,
     createdAt: requiredText(row.createdAt),
-    publishedAt: typeof row.publishedAt === 'string' ? row.publishedAt : null,
+    publishedAt: requiredText(row.publishedAt),
     createdByIssuer: text(row.createdByIssuer, ''),
     createdBySubject: text(row.createdBySubject, ''),
     oci: requiredText(row.oci)

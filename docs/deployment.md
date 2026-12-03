@@ -27,20 +27,35 @@ port 8080.
 | `HUB_OIDC_AUDIENCE` | Access token audience. Default is `tkeeper` |
 | `HUB_MCP_ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call MCP |
 | `HUB_KEEPER_TRUST_STORE_PATH`, `HUB_KEEPER_TRUST_STORE_PASSWORD` | PKCS12 trust store for peers with `publicTls.mode: secret` |
-| `HUB_POLICY_REGISTRY_URL` | HTTPS origin of the OCI registry for authorities |
-| `HUB_POLICY_REPOSITORY` | OCI repository. Default is `tkeeper/authorities` |
-| `HUB_POLICY_REGISTRY_USERNAME`, `HUB_POLICY_REGISTRY_PASSWORD` | Registry credentials, set together |
-| `HUB_POLICY_TOKEN_ORIGINS`, `HUB_POLICY_DOWNLOAD_ORIGINS` | External origins the registry uses for tokens and blob downloads |
+| `HUB_OCI_ORIGIN` | Hub HTTPS origin for authority references, reachable from every Keeper peer |
+| `HUB_OCI_REPOSITORY` | Authority repository. Default is `tkeeper/authorities` |
+| `HUB_OCI_PULL_USERNAME`, `HUB_OCI_PULL_PASSWORD` | Service credentials for OCI reads. Required with `HUB_OCI_ORIGIN` |
 
 Hub accepts a peer only when it presents the key that the cluster manifest
 pins. See [peer identity](cluster-manifest.md#peer-identity).
 
-To publish authorities, give Hub write access to the OCI repository and allow
-the registry host and port in Keeper `oras.allowed-registries`.
+For HTTP connections to a local Keeper, set `HUB_KEEPER_ALLOW_LOOPBACK_HTTP=true`.
 
-For local development against a Keeper or registry on a literal loopback
-address over HTTP, set `HUB_KEEPER_ALLOW_LOOPBACK_HTTP=true` or
-`HUB_POLICIES_ALLOW_LOOPBACK_HTTP=true`.
+## Authority registry
+
+Set `HUB_OCI_ORIGIN` and both pull credentials to enable publishing in Hub.
+Serve `/v2/` on that origin over HTTPS. Published references include its
+host and port, so existing keys still use that address after a domain change.
+If a proxy serves the registry, forward `Authorization`, `Accept`, `Range`,
+and `If-Range` to Hub.
+
+On each Keeper peer, add the Hub host and port to `oras.allowed-registries`.
+Set `oras.username` and `oras.password` to the Hub pull credentials. The
+peer must trust the TLS certificate for the OCI origin. For local HTTP
+testing with a loopback origin, set `HUB_OCI_ALLOW_LOOPBACK_HTTP=true`.
+
+See [Authorities](authorities.md#write-and-publish) for publishing and the
+[OCI API](../openapi.yaml) for pulling artifacts.
+
+For a `401` under `/v2/` check the pull credentials. Verify the proxy forwards
+`Authorization`. A `404` means Hub could not find the repository or digest.
+When Keeper rejects the registry before connecting, check its
+`oras.allowed-registries` entry for the exact host and port.
 
 ## Replicas and load balancing
 

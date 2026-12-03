@@ -7,7 +7,7 @@ import { downloadPolicySource, policyDate, policyPage, policySource, policyVersi
 import { useListResource, useResource } from '../../util/useResource.ts';
 import { ListLoading, ListRows } from '../common/ListRows.tsx';
 import { AuthorityIcon } from './AuthorityIcon.tsx';
-import { Empty, ErrorNotice, Loading, Notice } from '../common/Feedback.tsx';
+import { Empty, ErrorNotice, Loading } from '../common/Feedback.tsx';
 import { Icon } from '../common/Icon.tsx';
 import { PolicySourceEditor } from './PolicySourceEditor.tsx';
 import { PolicyExplanation } from './PolicyExplanation.tsx';
@@ -36,7 +36,6 @@ export function PolicyHistory({
 
   const [simulationRelease, setSimulationRelease] = useState<string>();
   const [error, setError] = useState<Error | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const versions = useListResource(
     hub,
@@ -71,29 +70,7 @@ export function PolicyHistory({
     }
   };
 
-  const retry = async () => {
-    if (!release || !capabilities.publish) return;
-
-    setBusy(true);
-    setError(null);
-
-    try {
-      const path = `/v1/policies/versions/${encodeURIComponent(release.releaseId)}/publish`;
-      const response = await hub.request(path, { method: 'POST' });
-      const published = policyVersion(response.body);
-
-      setSelected(published);
-
-      versions.reload();
-      context.reload();
-    } catch (failure) {
-      setError(failure instanceof Error ? failure : new Error('Could not finish this publication.'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const canSimulate = capabilities.write && !hub.example && release?.state === 'PUBLISHED' && source.data?.format === 'EDICT' && !source.loading;
+  const canSimulate = capabilities.write && !hub.example && release !== null && source.data?.format === 'EDICT' && !source.loading;
 
   if (canSimulate && source.data && release.releaseId === simulationRelease) {
     return (
@@ -144,13 +121,8 @@ export function PolicyHistory({
                     setError(null);
                   }}
                 >
-                  <span>
-                    <strong>Version label {version.version}</strong>
-                    <span class={`policy-publication-state ${version.state === 'PUBLISHED' ? 'is-published' : ''}`}>
-                      {version.state === 'PUBLISHED' ? 'Published' : 'Pending'}
-                    </span>
-                  </span>
-                  <small>{policyDate(version.createdAt)}</small>
+                  <strong>Version label {version.version}</strong>
+                  <small>{policyDate(version.publishedAt)}</small>
                   {context.data?.keys && (
                     <small>
                       {context.data.keys.filter((key) => key.oci === version.oci).length} current{' '}
@@ -207,38 +179,19 @@ export function PolicyHistory({
                     <ActionButton
                       class="button"
                       reason={!capabilities.write ? POLICY_WRITE_REASON : undefined}
-                      disabled={busy || !context.data}
+                      disabled={!context.data}
                       onClick={createVersion}
                     >
                       Create new version
                     </ActionButton>
                   )}
-                  {release.state === 'PENDING' && (
-                    <ActionButton
-                      class="button primary"
-                      reason={!capabilities.publish ? POLICY_WRITE_REASON : undefined}
-                      disabled={busy || !capabilities.registryConfigured}
-                      onClick={() => void retry()}
-                    >
-                      {busy ? 'Publishing…' : 'Retry publication'}
-                    </ActionButton>
-                  )}
                 </div>
               </div>
-              {release.state === 'PENDING' && (
-                <Notice>Publication is incomplete. Retry publishes the same saved rules.</Notice>
-              )}
-              {release.state === 'PUBLISHED' && (
-                <p class="field-note">Published rules are permanent. Create a new version to change them.</p>
-              )}
+              <p class="field-note">Create a new version to change published rules.</p>
               <dl class="review-list">
                 <div>
-                  <dt>Created</dt>
-                  <dd>{policyDate(release.createdAt)}</dd>
-                </div>
-                <div>
                   <dt>Published</dt>
-                  <dd>{release.publishedAt ? policyDate(release.publishedAt) : 'Waiting for publication'}</dd>
+                  <dd>{policyDate(release.publishedAt)}</dd>
                 </div>
                 <div>
                   <dt>Published by</dt>
@@ -253,10 +206,6 @@ export function PolicyHistory({
                 error={context.error ?? context.data?.usageError ?? null}
                 onRefresh={context.reload}
               />
-              <p class="field-note">
-                Keep registry artifacts available while any current or older key generation references them. Current key
-                usage alone does not show whether an old version can be removed.
-              </p>
               <ErrorNotice error={source.error} />
               {source.loading && <Loading />}
               {source.data && (

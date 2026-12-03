@@ -159,7 +159,7 @@ function AuthorityRow({
   }, [resolved.data, value.id, value.oci, value.type, supported]);
 
   const published =
-    versions.data?.items.filter((item) => item.state === 'PUBLISHED' && access.authorityTypes.includes(item.type)) ??
+    versions.data?.items.filter((item) => access.authorityTypes.includes(item.type)) ??
     [];
 
   return (

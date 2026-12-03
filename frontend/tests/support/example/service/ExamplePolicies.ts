@@ -333,7 +333,7 @@ export class ExamplePolicies {
 
       return this.release(draft, digest) as unknown as Json;
     }
-    if (path.startsWith('/versions/')) {
+    if (path.startsWith('/versions/') && method === 'GET') {
       const version = this.found(this.versions.find((row) => row.releaseId === path.split('/')[2]));
 
       if (path.endsWith('/source')) return this.found(this.sources.get(version.releaseId)) as unknown as Json;
@@ -371,7 +371,7 @@ export class ExamplePolicies {
       throw new ApiError('Choose a valid authority status.', 400, 'INVALID_REQUEST');
 
     const items = [...this.drafts.values()].map(({ id, type, version, revision, updatedAt, source, format }) => {
-      const release = this.versions.find((row) => row.id === id && row.version === version && row.state === 'PUBLISHED');
+      const release = this.versions.find((row) => row.id === id && row.version === version);
       const published = release && this.sources.get(release.releaseId);
       const state: PolicyCatalogState = published?.source === source && published.format === format ? 'PUBLISHED' : 'DRAFT';
 
@@ -463,6 +463,7 @@ export class ExamplePolicies {
   }
 
   private release(draft: PolicyDraft, digest: string): PolicyVersion {
+    const publishedAt = new Date().toISOString();
     const version: PolicyVersion = {
       releaseId: crypto.randomUUID(),
       id: draft.id,
@@ -474,8 +475,8 @@ export class ExamplePolicies {
       repository: 'tkeeper/authorities',
       digest: `sha256:${digest}`,
       state: 'PUBLISHED',
-      createdAt: draft.updatedAt,
-      publishedAt: new Date().toISOString(),
+      createdAt: publishedAt,
+      publishedAt,
       createdByIssuer: 'demo',
       createdBySubject: 'alex.morgan',
       oci: `oci://registry.example/tkeeper/authorities@sha256:${digest}`

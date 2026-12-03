@@ -136,7 +136,7 @@ export function PolicyEditor({
   );
   const context = usePolicyContext(hub, draft && capabilities.read ? draft.id : '');
   const currentRelease =
-    release?.state === 'PUBLISHED' && release.version === identity.version
+    release?.version === identity.version
       ? release
       : publishedVersionFor(context.data?.versions ?? [], identity.version);
   const latestRelease = latestPublishedVersion([...(release ? [release] : []), ...(context.data?.versions ?? [])]);
@@ -374,16 +374,6 @@ export function PolicyEditor({
             failure.details
           )
         );
-      else if (failure instanceof ApiError && failure.code === 'REGISTRY_UNAVAILABLE')
-        setError(
-          new ApiError(
-            'The registry could not finish publishing. Open publication history to retry.',
-            failure.status,
-            failure.code,
-            failure.unknownOutcome,
-            failure.details
-          )
-        );
       else setError(failure instanceof Error ? failure : new Error('Could not publish this version.'));
 
       applyRejectedValidation(failure);
@@ -483,7 +473,7 @@ export function PolicyEditor({
   const publishReason = !capabilities.publish
     ? POLICY_WRITE_REASON
     : !capabilities.registryConfigured
-      ? 'Configure a registry before publishing.'
+      ? 'Configure the Hub OCI address before publishing.'
       : fieldsPending
         ? 'Apply or cancel the unfinished approver in Write.'
         : undefined;
@@ -732,7 +722,7 @@ export function PolicyEditor({
       {error instanceof ApiError &&
         draft &&
         capabilities.read &&
-        (error.status === 409 || error.code === 'REGISTRY_UNAVAILABLE' || error.unknownOutcome) && (
+        (error.status === 409 || error.unknownOutcome) && (
           <button class="text-button" disabled={busy} onClick={() => void leave(() => onHistory(draft.id))}>
             Review publication history
           </button>
@@ -748,24 +738,14 @@ export function PolicyEditor({
         />
       )}
       {release && (
-        <Notice tone={release.state === 'PUBLISHED' ? 'success' : 'info'}>
-          <strong>
-            {release.state === 'PUBLISHED'
-              ? `Version ${release.version} published`
-              : 'Publication is waiting to finish'}
-          </strong>
-          {release.state === 'PUBLISHED' ? (
-            <>
-              <p>A key operator can assign this publication in Identity Keys.</p>
-              <div class="notice-actions">
-                <button type="button" class="text-button" onClick={() => onHistory(release.id)}>
-                  View publications
-                </button>
-              </div>
-            </>
-          ) : (
-            <p>Open publication history to finish this publication.</p>
-          )}
+        <Notice tone="success">
+          <strong>Version {release.version} published</strong>
+          <p>A key operator can assign this version in Identity Keys.</p>
+          <div class="notice-actions">
+            <button type="button" class="text-button" onClick={() => onHistory(release.id)}>
+              View publications
+            </button>
+          </div>
         </Notice>
       )}
       {startingSource && dirty && (

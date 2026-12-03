@@ -81,17 +81,12 @@ possible. For Bitcoin, enter the amount for each recipient. Open
 For declared contracts and programs, choose a method. Fill in its arguments.
 The result shows the decision, matching rules, and approval thresholds.
 
-Hub evaluates the scenario locally. External policy checks return true during
-simulation. Running a scenario leaves drafts, published versions, and keys
-unchanged.
+During simulation, Hub treats external policy checks as passed.
 
 ## Save and publish
 
 **Save draft** stores your changes. **Publish** checks and saves the source,
 then publishes that revision.
 
-Each publication preserves the source bytes and returns an immutable OCI
-reference pinned to its digest. To publish changed rules, use a new version label.
-A key operator assigns the published version separately. Existing digest
-references keep their original content. Retry a pending publication from its
-history to publish the same stored artifact.
+Use a new version label to publish changed rules. A key operator can assign the
+published version in **Identity Keys** using its OCI reference.

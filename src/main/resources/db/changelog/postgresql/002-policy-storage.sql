@@ -13,7 +13,7 @@ CREATE TABLE hub_policy_draft (
 );
 
 CREATE TABLE hub_policy_version (
-    release_id VARCHAR(36) PRIMARY KEY,
+    release_id VARCHAR(36) COLLATE "C" PRIMARY KEY,
     policy_id VARCHAR(255) NOT NULL,
     authority_type VARCHAR(128) NOT NULL,
     authority_version VARCHAR(255) NOT NULL,
@@ -23,9 +23,7 @@ CREATE TABLE hub_policy_version (
     repository VARCHAR(255) NOT NULL,
     manifest BYTEA NOT NULL,
     manifest_digest VARCHAR(71) NOT NULL,
-    state VARCHAR(16) NOT NULL CHECK (state IN ('PENDING', 'PUBLISHED')),
     created_at TIMESTAMP(6) NOT NULL,
-    published_at TIMESTAMP(6),
     created_by_issuer VARCHAR(2048) NOT NULL,
     created_by_subject VARCHAR(512) NOT NULL,
     CONSTRAINT uq_hub_policy_version UNIQUE (policy_id, authority_version)
@@ -33,3 +31,5 @@ CREATE TABLE hub_policy_version (
 
 CREATE INDEX ix_hub_policy_version_list ON hub_policy_version (policy_id, created_at DESC, release_id DESC);
 CREATE INDEX ix_hub_policy_version_digest ON hub_policy_version (manifest_digest);
+CREATE INDEX ix_hub_policy_version_source_digest ON hub_policy_version (source_digest, registry_url, repository);
+CREATE INDEX ix_hub_policy_version_repository ON hub_policy_version (registry_url, repository, release_id);

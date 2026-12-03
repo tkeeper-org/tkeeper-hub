@@ -69,9 +69,9 @@ export interface PolicyVersion {
   registryUrl: string;
   repository: string;
   digest: string;
-  state: 'PENDING' | 'PUBLISHED';
+  state: 'PUBLISHED';
   createdAt: string;
-  publishedAt: string | null;
+  publishedAt: string;
   createdByIssuer: string;
   createdBySubject: string;
   oci: string;

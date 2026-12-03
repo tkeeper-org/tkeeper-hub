@@ -56,9 +56,7 @@ export function policyKeyUsage(items: JsonObject[], id: string, versions: Policy
       throw new Error('The inventory did not identify a current key generation.');
 
     const oci = typeof authority.oci === 'string' ? authority.oci : null;
-    const release = versions.find(
-      (version) => version.state === 'PUBLISHED' && version.id === id && version.oci === oci
-    );
+    const release = versions.find((version) => version.id === id && version.oci === oci);
 
     usage.push({
       keyId: row.logicalId,
@@ -163,14 +161,13 @@ export async function loadPolicyContext(
 }
 
 export function publishedVersionFor(versions: PolicyVersion[], version: string): PolicyVersion | null {
-  return versions.find((item) => item.state === 'PUBLISHED' && item.version === version) ?? null;
+  return versions.find((item) => item.version === version) ?? null;
 }
 
 export function latestPublishedVersion(versions: PolicyVersion[]): PolicyVersion | null {
   return versions.reduce<PolicyVersion | null>(
     (latest, item) =>
-      item.state === 'PUBLISHED' &&
-      (!latest || Date.parse(item.publishedAt ?? item.createdAt) > Date.parse(latest.publishedAt ?? latest.createdAt))
+      !latest || Date.parse(item.publishedAt) > Date.parse(latest.publishedAt)
         ? item
         : latest,
     null

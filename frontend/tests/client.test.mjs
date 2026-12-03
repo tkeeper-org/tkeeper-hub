@@ -6,19 +6,6 @@ import { hubPath } from '../src/util/api-path.ts';
 
 const credentials = { accessToken: 'sso-test-token' };
 
-test('a registry failure identifies the authority registry', async () => {
-  const hub = new LiveHub(
-    async () => credentials,
-    async () => Response.json({ code: 'REGISTRY_UNAVAILABLE' }, { status: 502 })
-  );
-
-  await assert.rejects(hub.request('/v1/policies/registry/tags'), {
-    message: 'The authority registry request could not be completed.',
-    code: 'REGISTRY_UNAVAILABLE'
-  });
-  hub.close();
-});
-
 test('credentials use headers only with cache, cookies and redirects disabled', async () => {
   let captured;
   const hub = new LiveHub(

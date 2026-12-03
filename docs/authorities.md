@@ -1,8 +1,8 @@
 # Authorities
 
 An authority is an Edict policy that decides which commands a key may sign.
-Writing and publishing authorities requires the `tkeeper.policies.publish`
-permission and a configured OCI registry. See [deployment](deployment.md#backend).
+Writing authorities requires `tkeeper.policies.publish`. Publishing also
+requires the [Hub OCI address and pull credentials](deployment.md#authority-registry).
 
 ## Write and publish
 
@@ -11,8 +11,9 @@ In **Write**, **Ask AI** downloads instructions for the selected intent.
 **Simulate** evaluates a draft or a published version. During simulation, Hub
 treats external policy checks as passed.
 
-Publication stores an immutable OCI reference pinned to its digest. Assigning
-that reference to a key is a separate operation. The
+**Publish** creates an immutable release and gives you its OCI reference.
+Change the version label before publishing modified rules. Assign the
+published version in **Identity Keys**. The
 [Edict guide](../src/main/resources/policies/guide.md) covers the policy
 language and publication.
 

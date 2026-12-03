@@ -92,9 +92,7 @@ export class LiveHub implements Hub {
       const error = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
       const code = text(error.error ?? error.code, 'REQUEST_REJECTED');
       const unknownOutcome = error.outcome === 'UNKNOWN';
-      const message = code === 'REGISTRY_UNAVAILABLE'
-        ? 'The authority registry request could not be completed.'
-        : (HTTP_ERROR_MESSAGES[response.status] ?? 'Keeper rejected the request.');
+      const message = HTTP_ERROR_MESSAGES[response.status] ?? 'Keeper rejected the request.';
 
       throw new ApiError(
         unknownOutcome
