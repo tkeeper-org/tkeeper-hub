@@ -31,11 +31,12 @@ test('WebAuthn Base64URL preserves binary challenges without padding', () => {
 });
 
 test('registration converts only binary browser fields and preserves constraints', () => {
+  const pubKeyCredParams = [-49, -50, -48, -7].map((alg) => ({ type: 'public-key', alg }));
   const options = creationOptions({
     challenge: 'AH-A-v8',
     user: { id: 'AQID', name: 'alice', displayName: 'Alice' },
     rp: { id: 'keeper.example', name: 'Keeper' },
-    pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    pubKeyCredParams,
     authenticatorSelection: { userVerification: 'required' },
     excludeCredentials: [{ type: 'public-key', id: 'AQI' }]
   });
@@ -45,6 +46,7 @@ test('registration converts only binary browser fields and preserves constraints
   assert.deepEqual(new Uint8Array(options.excludeCredentials[0].id), Uint8Array.from([1, 2]));
   assert.equal(options.authenticatorSelection.userVerification, 'required');
   assert.equal(options.rp.id, 'keeper.example');
+  assert.deepEqual(options.pubKeyCredParams, pubKeyCredParams);
 });
 
 test('demo registration requires the browser authenticator and a valid admin invitation', async (t) => {

@@ -122,7 +122,7 @@ test('one record always uses native single verification regardless of its input 
 
 test('automatic format detection rejects invalid containers and preserves duplicate-field errors', () => {
   for (const source of ['null', 'true', '42', '"record"', '{}', '[null]', '[[]]'])
-    assert.throws(() => parseAuditRecords(source), /signed event/);
+    assert.throws(() => parseAuditRecords(source), /event object/);
 
   for (const logs of [[], null, 'not records', {}])
     assert.throws(() => parseAuditRecords(JSON.stringify({ logs })), /between 1 and 25,000/);
@@ -186,6 +186,46 @@ test('parser rejects ambiguous fields, wrong numeric domains, malformed signatur
   );
   assert.throws(() => parse([{ ...line(), event: { ...line().event, timestamp: -1 } }]), /event name and timestamp/);
   assert.throws(() => parse([{ ...line(), event: { ...line().event, event: '' } }]), /event name and timestamp/);
+});
+
+test('one upload forwards each Keeper audit format unchanged to its originating peer', async () => {
+  const [start, otherPeer, end] = exampleAuditLines(true);
+  const legacy = line('legacy', 1, 3);
+  const archived = { ...start, event: { ...start.event, id: 'archived', formatVersion: 6, event: 'KEY_SIGNATURE' } };
+  end.event.command = { type: 'arbitrary', authorityId: 'arbitrary' };
+  assert.equal(start.event.formatVersion, 7);
+  const mac = {
+    event: { formatVersion: 5, id: 'mac', peerId: 1, timestamp: 0, event: 'KEY_SIGNATURE', macKeyVersion: 4 },
+    mac: 'AQ=='
+  };
+  const unsigned = { event: { ...end.event, id: 'unsigned' }, unsigned: true };
+  const records = parse([start, otherPeer, end, legacy, mac, unsigned, archived]);
+
+  assert.deepEqual(records.map(({ keyVersion }) => keyVersion), [1, 1, 1, 3, 4, null, 1]);
+  assert.equal(records[0].requestId, records[2].requestId);
+  assert.equal(records[2].event, 'Request completed');
+
+  const hub = stubHub((_path, { body }) => body.logs
+    ? result(Object.fromEntries(body.logs.map(({ event, unsigned }) => [event.id, { valid: !unsigned }])))
+    : result({ valid: true }));
+  const verified = await verifyAuditGroups(hub, groupAuditRecords(records, peers));
+
+  assert.deepEqual(hub.calls[0].options.body.logs, [start, end, legacy, mac, unsigned, archived]);
+  assert.deepEqual(hub.calls[1].options.body, otherPeer);
+  assert.equal(verified.find(({ record }) => record.id === 'unsigned').valid, false);
+});
+
+test('parser rejects ambiguous and malformed v5 audit records', () => {
+  const [start, , end] = exampleAuditLines(true);
+
+  assert.throws(() => parse([{ ...start, event: { ...start.event, formatVersion: 8 } }]), /unsupported audit format/);
+  assert.throws(() => parse([{ ...start, signature: 'AQ==' }]), /one audit proof/);
+  assert.throws(() => parse([{ ...start, proof: { macKeyVersion: 0, mac: 'AQ==' } }]), /integrity key version/);
+  assert.throws(() => parse([{ ...start, proof: { macKeyVersion: 1, mac: 'not Base64' } }]), /Base64 MAC/);
+  assert.throws(() => parse([{ ...start, event: { ...start.event, requestId: '' } }]), /request ID/);
+  assert.throws(() => parse([{ ...start, event: { ...start.event, phase: 'FINISH' } }]), /START or END/);
+  assert.throws(() => parse([{ ...end, event: { ...end.event, outcome: null } }]));
+  assert.throws(() => parse([{ event: end.event, unsigned: false }]), /audit proof/);
 });
 
 test('grouping uses exact Keeper identities and keeps the original record order within each peer', () => {

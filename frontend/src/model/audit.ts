@@ -4,11 +4,14 @@ import type { KeeperPeer } from './system.ts';
 export interface AuditRecord {
   id: string;
   peerId: number;
-  keyVersion: number;
+  keyVersion: number | null;
   timestamp: number;
   event: string;
+  requestId?: string;
   line: JsonObject;
 }
+
+export type AuditWorkerRecord = Omit<AuditRecord, 'line'> & { line: string };
 
 export interface AuditGroup {
   peer: KeeperPeer;

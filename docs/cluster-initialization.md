@@ -49,6 +49,8 @@ with `SEAL_INIT_OPTIONS_NOT_SUPPORTED`.
 
 ## Unseal
 
-Each custodian decrypts their file with `gpg --decrypt` and pastes the output
-into **Unseal** for that peer. Without PGP encryption, custodians paste the
+Each custodian decrypts their file and pastes the output into **Unseal** for
+that peer. Use `gpg --decrypt` for keys supported by GnuPG.
+Keeper v5 can encrypt to hybrid OpenPGP keys. For a hybrid key, use a client
+that supports its algorithm. Without PGP encryption, custodians paste the
 share as Keeper returned it.

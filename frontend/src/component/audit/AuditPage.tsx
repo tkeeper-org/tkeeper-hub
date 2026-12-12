@@ -18,13 +18,20 @@ import { Select } from '../common/Select.tsx';
 import { RecordFields } from '../common/RecordFields.tsx';
 import { timestamp } from '../../util/time.ts';
 
+function auditResultLabel(row: AuditResult): string {
+  if (row.valid === null) return 'Unavailable';
+  if (!row.valid && row.record.keyVersion === null) return 'Unsigned';
+
+  return row.valid ? 'Valid' : 'Invalid';
+}
+
 export function AuditPage({ hub }: { hub: Hub }) {
   return (
     <>
       <header class="page-head">
         <div>
           <h1>Audit</h1>
-          <p>Check signed records from your Keeper peers.</p>
+          <p>Verify records with the Keeper peer that wrote them.</p>
         </div>
       </header>
       <AuditForm hub={hub} />
@@ -215,9 +222,6 @@ function AuditForm({ hub }: { hub: Hub }) {
               </div>
             ))}
           </div>
-          <p class="field-note">
-            Verification uses each record’s original integrity key version. Results appear as the file is checked.
-          </p>
           <details class="audit-sample">
             <summary>Preview {Math.min(records.length, 5)} records</summary>
             <div class="table-scroll">
@@ -235,7 +239,7 @@ function AuditForm({ hub }: { hub: Hub }) {
                     <tr key={record.id}>
                       <td>{record.id}</td>
                       <td>{record.peerId}</td>
-                      <td>{record.keyVersion}</td>
+                      <td>{record.keyVersion ?? '—'}</td>
                       <td>{timestamp(record.timestamp)}</td>
                     </tr>
                   ))}
@@ -258,7 +262,7 @@ function AuditForm({ hub }: { hub: Hub }) {
   return (
     <section class="panel">
       <div class="panel-head">
-        <h2>Verify signed records</h2>
+        <h2>Verify audit records</h2>
       </div>
       <form
         onSubmit={(event) => {
@@ -372,7 +376,7 @@ function AuditResults({
   const filtered = results.filter((row) => {
     if (peerId && row.peer.id !== peerId) return false;
 
-    const match = !search || `${row.record.id} ${row.record.event}`.toLocaleLowerCase().includes(search);
+    const match = !search || `${row.record.id} ${row.record.event} ${row.record.requestId ?? ''}`.toLocaleLowerCase().includes(search);
 
     if (!match) return false;
 
@@ -401,7 +405,10 @@ function AuditResults({
     rows.map((row) => ({
       id: row.record.id,
       peerId: row.record.peerId,
-      integrityKeyVersion: row.record.keyVersion,
+      ...(row.record.line.signature !== undefined
+        ? { integrityKeyVersion: row.record.keyVersion }
+        : { macKeyVersion: row.record.keyVersion }),
+      ...(row.record.requestId ? { requestId: row.record.requestId } : {}),
       valid: row.valid,
       error: row.error ?? null
     }));
@@ -418,7 +425,7 @@ function AuditResults({
             <h2>{selected.record.id}</h2>
             <p>
               {selected.peer.name} ·{' '}
-              {selected.valid === null ? 'Could not verify' : selected.valid ? 'Valid signature' : 'Invalid signature'}
+              {auditResultLabel(selected)}
             </p>
           </div>
         </header>
@@ -428,13 +435,14 @@ function AuditResults({
               value={{
                 Keeper: selected.peer.name,
                 'Peer ID': selected.record.peerId,
-                'Integrity key version': selected.record.keyVersion,
+                ...(selected.record.keyVersion === null ? {} : { 'Integrity key version': selected.record.keyVersion }),
+                ...(selected.record.requestId ? { 'Request ID': selected.record.requestId } : {}),
                 Recorded: timestamp(selected.record.timestamp),
                 Event: selected.record.event.toLowerCase().replaceAll('_', ' ')
               }}
             />
             {selected.error && <p class="field-error">{selected.error}</p>}
-            <JsonView value={selected.record.line} label="Signed record" />
+            <JsonView value={selected.record.line} label="Audit record" />
             <div class="task-actions">
               <button
                 class="button"
@@ -514,7 +522,7 @@ function AuditResults({
             <Icon name="search" size={16} />
             <input
               aria-label="Search audit results"
-              placeholder="Record ID or event"
+              placeholder="Record ID, request ID or event"
               value={query}
               onInput={(event) => {
                 setQuery(event.currentTarget.value);
@@ -563,9 +571,9 @@ function AuditResults({
                       <span class="cell-subtitle">{row.record.event.toLowerCase().replaceAll('_', ' ')}</span>
                     </td>
                     <td>{row.peer.name}</td>
-                    <td>{row.record.keyVersion}</td>
+                    <td>{row.record.keyVersion ?? '—'}</td>
                     <td class={row.valid === false ? 'danger-text' : ''}>
-                      {row.valid === null ? 'Unavailable' : row.valid ? 'Valid' : 'Invalid'}
+                      {auditResultLabel(row)}
                     </td>
                     <td>
                       <button class="icon-button" aria-label={`Open ${row.record.id}`} onClick={() => setSelected(row)}>

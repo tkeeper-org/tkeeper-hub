@@ -28,7 +28,6 @@ test('module families appear once with all reported subtypes, even without a par
 test('installed Keeper modules have a named presentation', () => {
   const features = [
     'core',
-    'ecies',
     'mandate',
     'authority-x509',
     'auth-dev',
@@ -58,13 +57,13 @@ test('installed Keeper modules have a named presentation', () => {
     'Dev Auth',
     'Dry Run',
     'X.509 Certificates',
-    'Encryption (ECIES)',
     'Mandates',
     'Core'
   ])
     assert.ok(text.includes(label), label);
 
-  assert.equal((html.match(/<li\b/g) ?? []).length, 10);
+  assert.equal((html.match(/<li\b/g) ?? []).length, 9);
+  assert.doesNotMatch(text, /ecies/i);
   assert.match(html, /<ul\b[^>]*aria-label="Loaded modules"/);
   assert.doesNotMatch(html, /class="[^\"]*(?:badge|chip)/);
 });

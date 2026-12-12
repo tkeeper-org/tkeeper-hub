@@ -48,8 +48,8 @@ tags:
   - name: System
     description: Peer discovery and maintenance
 x-keeper-contract:
-  version: 4.3.0
-  sha256: 18f290e9f9fabac727926396732ec461a51e5a6161879e90d465280780aa8ac0
+  version: 5.0.0
+  sha256: 40314a5238e5e51335df14559631b81b4c41be6a59f0b8015129cd81d9d25daa
 paths:
   /auth/config:
     get:
@@ -234,7 +234,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/dkg
+        path: /v3/identity/generate
   /v1/keys/refresh:
     post:
       operationId: refreshKey
@@ -279,7 +279,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/dkg
+        path: /v3/identity/generate
   /v1/keys/rotate:
     post:
       operationId: rotateKey
@@ -324,7 +324,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/dkg
+        path: /v3/identity/generate
   /v1/keys/destroy:
     post:
       operationId: destroyKey
@@ -382,7 +382,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/destroy
+        path: /v3/identity/generations/destroy
   /v1/keys/import:
     post:
       operationId: importKey
@@ -409,7 +409,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/storage/store
+        path: /v3/identity/import
   /v1/keys/quorum/promote:
     post:
       operationId: promoteQuorum
@@ -440,7 +440,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/quorum/promote
+        path: /v3/cluster/promote
   /v1/keys/{keyId}/public:
     get:
       operationId: getPublicKey
@@ -479,7 +479,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/publicKey
+        path: /v3/identity/{keyId}/public
   /v1/intents/preview:
     post:
       tags: [Signatures]
@@ -572,7 +572,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/sign
+        path: /v3/commands/sign
   /v1/signatures/compose:
     post:
       operationId: compose
@@ -625,7 +625,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/compose
+        path: /v3/commands/compose
   /v1/signatures/verify:
     post:
       operationId: verifySignature
@@ -654,7 +654,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/sign/verify
+        path: /v3/signatures/verify
   /v1/signatures/emulate:
     post:
       operationId: emulatePolicy
@@ -683,7 +683,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/emulate
+        path: /v3/commands/evaluate
   /v1/identities:
     get:
       operationId: listIdentities
@@ -730,7 +730,7 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/identities
+        path: /v3/identity
   /v1/identities/{keyId}/authorities/{authorityId}:
     get:
       operationId: describeAuthority
@@ -775,7 +775,7 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/identities/authority
+        path: /v3/identity/{keyId}/authority
   /v1/operations:
     get:
       operationId: listOperations
@@ -1260,7 +1260,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/approvers
+        path: /v3/approvers
     get:
       operationId: listApprovers
       tags:
@@ -1321,7 +1321,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/approvers
+        path: /v3/approvers
   /v1/approvers/{ref}:
     get:
       operationId: getApprover
@@ -1352,7 +1352,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/approvers/{ref}
+        path: /v3/approvers/{ref}
   /v1/approvers/{ref}/metadata:
     put:
       operationId: replaceApproverMetadata
@@ -1390,7 +1390,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: PUT
-        path: /v1/keeper/approvers/{ref}/metadata
+        path: /v3/approvers/{ref}/metadata
   /v1/approvers/capabilities:
     get:
       operationId: getApproverCapabilities
@@ -1591,6 +1591,7 @@ paths:
           schema:
             $ref: '#/components/schemas/KeyId'
         - name: historical
+          description: Set to true and supply logicalId to list generations of one key.
           in: query
           required: false
           schema:
@@ -1631,13 +1632,15 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/compliance/inventory
+        path: /v3/inventory
+        historyPath: /v3/inventory/{keyId}/generations
   /v1/compliance/audit/verify:
     post:
       operationId: verifyAuditLine
       tags:
         - Compliance
-      summary: Verify one signed audit record
+      summary: Verify one audit record
+      description: Select the Keeper peer that wrote the record. An unsigned record returns valid false.
       parameters:
         - $ref: '#/components/parameters/PeerId'
       requestBody:
@@ -1645,7 +1648,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SignedLine'
+              $ref: '#/components/schemas/AuditLine'
       responses:
         '200':
           description: Verification result
@@ -1662,13 +1665,14 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/audit/verify
+        path: /v3/audit/verify
   /v1/compliance/audit/verify-batch:
     post:
       operationId: verifyAuditBatch
       tags:
         - Compliance
-      summary: Verify a batch of signed audit records
+      summary: Verify a batch of audit records
+      description: Send records from one Keeper peer at a time. A batch can include archived and current formats.
       parameters:
         - $ref: '#/components/parameters/PeerId'
       requestBody:
@@ -1695,7 +1699,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/audit/verify/batch
+        path: /v3/audit/verify
   /v1/expirations:
     get:
       operationId: listExpirations
@@ -1743,7 +1747,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/expires
+        path: /v3/expirations
   /v1/expirations/apply:
     get:
       operationId: listApplyExpirations
@@ -1776,7 +1780,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/expires/apply
+        path: /v3/expirations
   /v1/expirations/process:
     get:
       operationId: listProcessExpirations
@@ -1809,7 +1813,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/expires/process
+        path: /v3/expirations
   /v1/expirations/expired:
     get:
       operationId: listExpiredEntries
@@ -1836,7 +1840,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/expires/expired
+        path: /v3/expirations/expired
   /v1/system/config:
     get:
       operationId: getKeeperConfiguration
@@ -1861,7 +1865,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v2/keeper/config
+        path: /v3/system/config
   /v1/system/status:
     get:
       operationId: getKeeperStatus
@@ -1886,7 +1890,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/system/status
+        path: /v3/system/status
   /v1/system/health:
     get:
       operationId: getKeeperHealth
@@ -1907,7 +1911,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/system/health
+        path: /healthz
   /v1/system/readiness:
     get:
       operationId: getKeeperReadiness
@@ -1934,7 +1938,7 @@ paths:
               $ref: '#/components/headers/CacheControl'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/system/ready
+        path: /readyz
   /v1/system/initialize:
     post:
       operationId: initializeKeeper
@@ -1979,7 +1983,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/system/init
+        path: /v3/system/init
   /v1/system/unseal:
     post:
       operationId: unsealKeeper
@@ -2010,7 +2014,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/system/unseal
+        path: /v3/system/unseal
   /v1/system/auto-unseal:
     post:
       operationId: autoUnsealKeeper
@@ -2034,8 +2038,8 @@ paths:
         default:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
-        method: GET
-        path: /v1/keeper/system/unseal
+        method: POST
+        path: /v3/system/unseal/auto
   /v1/system/seal:
     post:
       operationId: sealKeeper
@@ -2056,7 +2060,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/system/seal
+        path: /v3/system/seal
   /v1/system/ping:
     get:
       operationId: pingKeeper
@@ -2081,7 +2085,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/ping
+        path: /v3/system/ping
   /v1/system/peer-id:
     get:
       operationId: getKeeperPeerId
@@ -2106,7 +2110,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/peerId
+        path: /v3/system/peer
   /v1/system/integrity/rotate:
     post:
       operationId: rotateIntegrityKey
@@ -2127,7 +2131,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/integrity/rotate
+        path: /v3/integrity/rotate
       description: All Keeper peers must be restarted after successful integrity-key rotation before key
         operations resume. This endpoint does not restart processes.
   /v1/system/integrity/verify:
@@ -2160,7 +2164,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v2/keeper/integrity/verify
+        path: /v3/integrity/verify
   /v1/system/consistency/fix:
     post:
       operationId: fixConsistency
@@ -2190,7 +2194,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/consistency/fix
+        path: /v3/cluster/repair
   /v1/system/recovery:
     post:
       operationId: recoverShare
@@ -2221,7 +2225,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: POST
-        path: /v1/keeper/recovery/recover
+        path: /v3/cluster/recover
   /v1/system/authorization:
     get:
       operationId: getKeeperAuthorization
@@ -2246,7 +2250,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/auth/config
+        path: /v3/control/auth/config
   /v1/system/controls:
     get:
       operationId: getKeeperControls
@@ -2271,7 +2275,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/system
+        path: /v3/control/system
   /v1/system/capabilities:
     get:
       operationId: getKeeperCapabilities
@@ -2296,7 +2300,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/capabilities
+        path: /v3/control/capabilities
   /v1/system/audit-sinks:
     get:
       operationId: listAuditSinks
@@ -2321,7 +2325,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/audit/sinks
+        path: /v3/control/audit/sinks
   /v1/system/me:
     get:
       operationId: getKeeperIdentity
@@ -2346,7 +2350,7 @@ paths:
           $ref: '#/components/responses/Error'
       x-keeper-operation:
         method: GET
-        path: /v1/keeper/control/me
+        path: /v3/control/me
   /v1/policies:
     get:
       operationId: listPolicies
@@ -3035,7 +3039,6 @@ components:
             type: string
           example:
             - core
-            - ecies
             - mandate
         authorities:
           type: array
@@ -3217,7 +3220,7 @@ components:
           description: Canonical unpadded Base64url credential id from verified attestation data.
         publicKeyCose:
           type: string
-          description: Canonical unpadded Base64url public EC2/P-256 ES256 COSE key.
+          description: Canonical unpadded Base64url COSE public key for ES256, ML-DSA-44, ML-DSA-65 or ML-DSA-87.
         rpId:
           type: string
         origins:
@@ -4072,6 +4075,10 @@ components:
       properties:
         der64:
           $ref: '#/components/schemas/NonEmptyBase64'
+          description: >-
+            DER TBSCertificate. Keeper v5 requires an AlgorithmIdentifier without parameters
+            that matches the issuer key. Supported algorithms are ecdsa-with-SHA256,
+            Ed25519, ML-DSA-44, ML-DSA-65 and ML-DSA-87.
     CalculatedSignature:
       type: object
       additionalProperties: false
@@ -4285,6 +4292,234 @@ components:
         - EXPIRED
         - DESTROYED
         - UNKNOWN
+    AuditLine:
+      oneOf:
+        - $ref: '#/components/schemas/SignedLine'
+        - $ref: '#/components/schemas/MacAuditLine'
+        - $ref: '#/components/schemas/AuthenticatedAuditLine'
+        - $ref: '#/components/schemas/UnsignedAuditLine'
+
+    AuthenticatedAuditLine:
+      type: object
+      additionalProperties: false
+      required: [event, proof]
+      properties:
+        event:
+          $ref: '#/components/schemas/RequestAuditEvent'
+        proof:
+          type: object
+          additionalProperties: false
+          required: [macKeyVersion, mac]
+          properties:
+            macKeyVersion:
+              type: integer
+              format: int32
+              minimum: 1
+            mac:
+              description: MAC of the canonical event and MAC key version.
+              allOf:
+                - $ref: '#/components/schemas/NonEmptyBase64'
+
+    UnsignedAuditLine:
+      type: object
+      additionalProperties: false
+      required: [event, unsigned]
+      properties:
+        event:
+          $ref: '#/components/schemas/RequestAuditEvent'
+        unsigned:
+          type: boolean
+          enum: [true]
+          description: The record carries no cryptographic proof and verifies as invalid.
+
+    RequestAuditEvent:
+      oneOf:
+        - $ref: '#/components/schemas/AuditStarted'
+        - $ref: '#/components/schemas/AuditFinished'
+      discriminator:
+        propertyName: phase
+        mapping:
+          START: '#/components/schemas/AuditStarted'
+          END: '#/components/schemas/AuditFinished'
+
+    AuditStarted:
+      type: object
+      additionalProperties: false
+      required: [phase, formatVersion, id, requestId, peerId, timestamp, event, auth, request]
+      properties:
+        phase:
+          type: string
+          enum: [START]
+        formatVersion:
+          type: integer
+          enum: [6, 7]
+        id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        requestId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        peerId:
+          type: integer
+          minimum: 1
+          maximum: 255
+        timestamp:
+          type: integer
+          format: int64
+          minimum: 0
+        event:
+          type: string
+        auth:
+          $ref: '#/components/schemas/Auth'
+        request:
+          $ref: '#/components/schemas/Http'
+
+    AuditFinished:
+      type: object
+      additionalProperties: false
+      required: [phase, formatVersion, id, requestId, peerId, timestamp, outcome]
+      properties:
+        phase:
+          type: string
+          enum: [END]
+        formatVersion:
+          type: integer
+          enum: [6, 7]
+        id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        requestId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        peerId:
+          type: integer
+          minimum: 1
+          maximum: 255
+        timestamp:
+          type: integer
+          format: int64
+          minimum: 0
+        outcome:
+          $ref: '#/components/schemas/Outcome'
+        command:
+          type: object
+          description: Authority command metadata in format 7.
+          additionalProperties: false
+          required: [type, authorityId]
+          properties:
+            type:
+              type: string
+            authorityId:
+              $ref: '#/components/schemas/AuthorityId'
+        context:
+          $ref: '#/components/schemas/Ctx'
+        crypto:
+          $ref: '#/components/schemas/Crypto'
+        bodyMac:
+          $ref: '#/components/schemas/BodyMac'
+        approvers:
+          type: array
+          items:
+            type: string
+        policy:
+          $ref: '#/components/schemas/PolicyEvaluation'
+        imposters:
+          type: array
+          items:
+            type: string
+        dead:
+          type: array
+          items:
+            type: string
+
+    MacAuditLine:
+      type: object
+      additionalProperties: false
+      required: [event, mac]
+      properties:
+        event:
+          $ref: '#/components/schemas/MacAuditEvent'
+        mac:
+          description: MAC of the canonical event.
+          allOf:
+            - $ref: '#/components/schemas/NonEmptyBase64'
+
+    MacAuditEvent:
+      type: object
+      additionalProperties: false
+      required: [formatVersion, id, peerId, macKeyVersion, timestamp, event]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        peerId:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 255
+        macKeyVersion:
+          description: Version of the internal integrity key for the event MAC and body MAC.
+          type: integer
+          format: int32
+          minimum: 1
+        formatVersion:
+          type: integer
+          format: int32
+          enum: [5]
+        timestamp:
+          type: integer
+          format: int64
+          minimum: 0
+        event:
+          type: string
+          minLength: 1
+          maxLength: 255
+        auth:
+          anyOf:
+            - $ref: '#/components/schemas/Auth'
+            - type: 'null'
+        context:
+          anyOf:
+            - $ref: '#/components/schemas/Ctx'
+            - type: 'null'
+        request:
+          anyOf:
+            - $ref: '#/components/schemas/Http'
+            - type: 'null'
+        crypto:
+          anyOf:
+            - $ref: '#/components/schemas/Crypto'
+            - type: 'null'
+        bodyMac:
+          description: MAC of the original request body under a separate purpose.
+          allOf:
+            - $ref: '#/components/schemas/BodyMac'
+        outcome:
+          anyOf:
+            - $ref: '#/components/schemas/Outcome'
+            - type: 'null'
+        approvers:
+          type: [array, 'null']
+          items:
+            type: string
+        policy:
+          anyOf:
+            - $ref: '#/components/schemas/PolicyEvaluation'
+            - type: 'null'
+        imposters:
+          type: [array, 'null']
+          items:
+            type: string
+        dead:
+          type: [array, 'null']
+          items:
+            type: string
+
     SignedLine:
       type: object
       additionalProperties: false
@@ -4307,7 +4542,7 @@ components:
           minItems: 1
           maxItems: 1000
           items:
-            $ref: '#/components/schemas/SignedLine'
+            $ref: '#/components/schemas/AuditLine'
     AuditEvent:
       type: object
       additionalProperties: false
@@ -4411,6 +4646,9 @@ components:
       type: object
       additionalProperties: false
       properties:
+        mode:
+          type: string
+          enum: [CREATE, REFRESH, ROTATE]
         sid:
           type:
             - string
@@ -4475,6 +4713,20 @@ components:
             - allOf:
                 - $ref: '#/components/schemas/Digest'
             - type: 'null'
+    BodyMac:
+      type: object
+      additionalProperties: false
+      required: [alg, value64]
+      properties:
+        alg:
+          type: string
+          minLength: 1
+        value64:
+          $ref: '#/components/schemas/NonEmptyBase64'
+        macKeyVersion:
+          type: integer
+          format: int32
+          minimum: 1
     Digest:
       type: object
       additionalProperties: false
@@ -4836,6 +5088,18 @@ components:
         - READY
         - NOT_READY
         - UNAVAILABLE
+    AuthenticationFailureCounts:
+      type: object
+      required: [external, internal]
+      properties:
+        external:
+          type: integer
+          format: int64
+          minimum: 0
+        internal:
+          type: integer
+          format: int64
+          minimum: 0
     AuditInfo:
       type: object
       required:
@@ -4848,6 +5112,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SinkInfo'
+        authenticationFailures:
+          $ref: '#/components/schemas/AuthenticationFailureCounts'
     SinkInfo:
       type: object
       required:
@@ -5195,7 +5461,7 @@ components:
           type: array
           maxItems: 1024
           description: Permission patterns Keeper resolved for the bearer token through
-            `GET /v1/keeper/control/me`, including negative entries prefixed with `-`. Keeper applies
+            `GET /v3/control/me`, including negative entries prefixed with `-`. Keeper applies
             its `auth.jwt.claims` settings, so Hub never reads permission claims itself.
           items:
             type: string
@@ -6218,8 +6484,6 @@ components:
         - canSign
         - canReadPublic
         - canVerify
-        - canEncrypt
-        - canDecrypt
       properties:
         canCreate:
           type: boolean
@@ -6236,10 +6500,6 @@ components:
         canReadPublic:
           type: boolean
         canVerify:
-          type: boolean
-        canEncrypt:
-          type: boolean
-        canDecrypt:
           type: boolean
     ResolvedKeyAuthority:
       type: object

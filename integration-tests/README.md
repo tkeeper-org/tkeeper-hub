@@ -1,14 +1,14 @@
 # Keeper integration tests
 
-The functional tests run Hub against a real Keeper cluster built from the
-version pinned in `external/tkeeper`. They cover authorization, key
-operations, approvals, concurrent execution, the operation journal, and SSE
-through REST and MCP.
+The functional tests run Hub against a real Keeper v5 cluster built from the
+[pinned submodule](../README.md#keeper-v5-source). They cover key
+operations, authorization, approvals, concurrent execution, and the operation
+journal through REST and MCP.
 
 ## Run the release gate
 
 Use JDK 25 and Docker. Install the frontend dependencies, then run from the Hub
-root:
+root.
 
 ```sh
 git submodule update --init --recursive
@@ -18,7 +18,7 @@ git submodule update --init --recursive
 The gate covers the backend checks, the frontend tests and package, and the
 functional tests. For the functional tests it:
 
-1. builds the Keeper test image `exploit/tkeeper:dev` from `external/tkeeper`;
+1. builds the Keeper v5 test image `exploit/tkeeper:dev`;
 2. starts a three-peer Keeper fixture and waits for `KEEPER_FIXTURE_READY`;
 3. runs the tests against it;
 4. stops the fixture and removes its containers, also when tests fail.
@@ -29,8 +29,8 @@ Select a class with `--tests '*AuthorizationTest'`.
 The first run compiles Keeper and builds its image, which takes several
 minutes. Fixture output goes to
 `integration-tests/functional/build/keeper-fixture/`. The `exploit/tkeeper:dev`
-tag is shared with other local Keeper setups and points at the pinned version
-after a run.
+tag is shared with other local Keeper setups and points at the version built
+by the last run.
 
 ## Docker runtime
 
@@ -52,8 +52,9 @@ To run tests repeatedly without restarting Keeper, start the fixture in one
 terminal:
 
 ```sh
-./external/tkeeper/gradlew -p external/tkeeper dockerBuildIntegration --console=plain --no-daemon
-./external/tkeeper/gradlew -p external/tkeeper \
+keeper_dir="$PWD/external/tkeeper"
+"$keeper_dir/gradlew" -p "$keeper_dir" dockerBuildIntegration --console=plain --no-daemon
+"$keeper_dir/gradlew" -p "$keeper_dir" \
   -I "$PWD/integration/keeper-fixture.gradle" \
   :integration-tests:functional:hubKeeperFixture \
   --console=plain --no-daemon

@@ -177,6 +177,23 @@ test(
 
     assert.equal(analysis.id, 'worker-fixture');
 
+    const auditWorker = (await readdir(assets)).find((name) => /^AuditParser\.worker-.*\.worker\.js$/.test(name));
+    assert.ok(auditWorker, 'The Audit worker must be emitted.');
+
+    const auditLine = '{"event":{"phase":"END","formatVersion":6,"id":"end","requestId":"request",' +
+      '"peerId":1,"timestamp":0,"outcome":{"statusCode":200},"context":{"metadataRevision":9007199254740993}},' +
+      '"proof":{"macKeyVersion":1,"mac":"AQ=="}}';
+    const audit = await page.evaluate(`new Promise((resolve, reject) => {
+      const worker = new Worker(${JSON.stringify('/assets/' + auditWorker)});
+      const timer = setTimeout(() => { worker.terminate(); reject(new Error('Audit worker timed out')); }, 5000);
+      worker.onmessage = event => { clearTimeout(timer); worker.terminate(); resolve(event.data); };
+      worker.onerror = event => { clearTimeout(timer); worker.terminate(); reject(new Error(event.message)); };
+      worker.postMessage({ input: ${JSON.stringify(auditLine)} });
+    })`);
+
+    assert.equal(audit.records?.[0]?.requestId, 'request', audit.error);
+    assert.equal(audit.records[0].line, auditLine);
+
     await writeFile(
       join(assets, 'network-probe.worker.js'),
       `self.onmessage = () => fetch('/auth/config').then(() => postMessage(false), () => postMessage(true));`

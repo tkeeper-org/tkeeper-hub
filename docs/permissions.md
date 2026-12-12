@@ -20,6 +20,6 @@ both for up to 30 seconds per token.
 | --- | --- | --- |
 | `401` with a Keeper `error` such as `UNAUTHENTICATED` | Keeper rejects the token | Keeper `auth.jwt` audience, issuer, and required claims |
 | `502 KEEPER_UNAVAILABLE` | Hub couldn't connect to Keeper to check access | Peer addresses and peer identity in the cluster manifest |
-| `502 KEEPER_IDENTITY_INVALID` | Keeper returned an invalid permission or limit list | `GET /v1/keeper/control/me` output |
+| `502 KEEPER_IDENTITY_INVALID` | Keeper returned an invalid permission or limit list | `GET /v3/control/me` output |
 | `403 REQUEST_REJECTED` for `GET /v1/session` | Keeper resolved a different subject | Issuer and `subject-prefix` in Hub and Keeper |
 | A Hub action is missing | The user lacks the required permission | `permissions` and `limit` in `GET /v1/session` |

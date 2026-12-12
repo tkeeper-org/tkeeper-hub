@@ -594,7 +594,7 @@ export class ExampleHub implements Hub {
       if (event.peerId !== peer.keeperId)
         throw new ApiError('This audit record belongs to a different Keeper.', 409, 'AUDIT_PEER_MISMATCH');
 
-      return { valid: line.signature === btoa(`Demo audit signature for ${text(event.id)}`) };
+      return { valid: !!line.proof && object(line.proof).mac === btoa(`Demo audit MAC for ${text(event.id)}`) };
     };
 
     return url.pathname.endsWith('/verify-batch') && Array.isArray(input.logs)

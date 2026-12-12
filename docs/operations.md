@@ -40,3 +40,13 @@ in MCP. To follow an operation as it changes, open
 
 If a request ends with an unknown outcome, check the operation journal before
 retrying it.
+
+## Verify audit records
+
+Open **Audit** and upload or paste the export as JSON or JSON Lines. Hub sends
+each record to the Keeper peer that wrote it. Keeper v5 checks archived
+signatures and records authenticated with a MAC in the same upload.
+
+In formats 6 and 7, `START` and `END` are separate records linked by a request ID.
+Search by that ID to see both records. Hub displays **Unsigned** for records
+without proof and **Unavailable** when Keeper returns no result.

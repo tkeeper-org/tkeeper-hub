@@ -1,6 +1,5 @@
 export const MODULE_LABELS: Readonly<Record<string, string>> = {
   core: 'Core',
-  ecies: 'Encryption (ECIES)',
   mandate: 'Mandates',
   'authority-x509': 'X.509 Certificates',
   'auth-dev': 'Dev Auth',

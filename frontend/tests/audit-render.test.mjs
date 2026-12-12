@@ -8,7 +8,7 @@ test('Audit accepts one or many records through the same file and paste controls
   const html = render(AuditPage, { hub: { example: false } });
   const text = visibleText(html);
 
-  assert.match(text, /Verify signed records/);
+  assert.match(text, /Verify audit records/);
   assert.match(text, /Choose file/);
   assert.match(text, /One or more records.*JSON or JSON Lines.*25,000 records and 20 MB/);
   assert.match(text, /Or paste records.*Load records/);

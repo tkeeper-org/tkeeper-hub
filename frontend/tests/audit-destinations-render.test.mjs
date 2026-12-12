@@ -23,7 +23,7 @@ test('audit panel shows useful provider names and readable availability without 
     '2 of 2 available',
     'Local audit files',
     'Remote audit collector',
-    'at least one destination accepts'
+    'Protected operations require a working audit destination'
   ])
     assert.ok(text.includes(phrase), phrase);
 
@@ -39,7 +39,7 @@ test('disabled audit explains the missing record without claiming destinations a
   const text = visibleText(html);
 
   assert.match(text, /Audit recording is off/);
-  assert.match(text, /does not record signed audit events/);
+  assert.match(text, /does not record audit events/);
   assert.match(text, /Enable audit logging in its configuration/);
   assert.doesNotMatch(text, /operations are blocked|Operations can continue|Local audit files|of 1 available/);
   assert.doesNotMatch(html, /<table\b/);

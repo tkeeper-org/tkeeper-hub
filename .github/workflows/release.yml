@@ -81,8 +81,8 @@ jobs:
           fi
 
           keeper_tag="$(git show "$revision:gradle.properties" | sed -n 's/^keeperReleaseTag=//p')"
-          if ! [[ "$keeper_tag" == v* && "${keeper_tag#v}" =~ $pattern ]]; then
-            echo "::error::Set keeperReleaseTag in gradle.properties to a Keeper release tag."
+          if ! [[ "$keeper_tag" == v5.* && "${keeper_tag#v}" =~ $pattern ]]; then
+            echo "::error::Set keeperReleaseTag in gradle.properties to a Keeper v5 release tag."
             exit 1
           fi
           keeper_revision="$(git rev-parse "$revision:external/tkeeper")"

@@ -8,7 +8,7 @@ import {
 } from '../constant/audit.ts';
 import { BUILDER_BASE64 as AUDIT_BASE64 } from '../constant/policy-builder.ts';
 import type { AuditGroup, AuditRecord, AuditResult, AuditVerificationOptions } from '../model/audit.ts';
-import type { Hub, Json } from '../model/hub.ts';
+import type { Hub, Json, JsonObject } from '../model/hub.ts';
 import type { KeeperPeer } from '../model/system.ts';
 import { PeerHub } from '../service/PeerHub.ts';
 import { object, parseJson, text } from './json.ts';
@@ -47,62 +47,10 @@ export function parseAuditRecords(input: string): AuditRecord[] {
       ? parsed.logs
       : [parsed];
 
-  if (!Array.isArray(values) || !values.length) throw new Error('Provide between 1 and 25,000 signed audit records.');
+  if (!Array.isArray(values) || !values.length || values.length > MAX_AUDIT_RECORDS)
+    throw new Error('Provide between 1 and 25,000 audit records.');
 
-  if (values.length > MAX_AUDIT_RECORDS) throw new Error('Provide between 1 and 25,000 signed audit records.');
-
-  const records = values.map((value) => {
-    if (!value || typeof value !== 'object') {
-      throw new Error('Each record must contain a signed event and a Base64 signature.');
-    }
-
-    if (Array.isArray(value) || !value.event) {
-      throw new Error('Each record must contain a signed event and a Base64 signature.');
-    }
-
-    if (typeof value.event !== 'object' || Array.isArray(value.event)) {
-      throw new Error('Each record must contain a signed event and a Base64 signature.');
-    }
-
-    const line = object(value);
-    const event = object(line.event);
-    const id = text(event.id, '');
-
-    if (!id.trim() || id.length > 255) throw new Error('Each record needs an event ID of 1–255 characters.');
-
-    const { peerId, integrityKeyVersion, timestamp } = event;
-
-    if (!validInteger(peerId, 1, 255)) {
-      throw new Error(`Record ${id} needs a Keeper peer ID between 1 and 255.`);
-    }
-
-    if (!validInteger(integrityKeyVersion, 0, 2_147_483_647)) {
-      throw new Error(`Record ${id} needs an integrity key version between 0 and 2147483647.`);
-    }
-
-    if (!validInteger(timestamp, 0, Number.MAX_SAFE_INTEGER)) {
-      throw new Error(`Record ${id} needs an event name and timestamp.`);
-    }
-
-    if (!text(event.event, '').trim()) throw new Error(`Record ${id} needs an event name and timestamp.`);
-
-    const signature = text(line.signature, '');
-
-    try {
-      if (!AUDIT_BASE64.test(signature) || !atob(signature).length) throw new Error();
-    } catch {
-      throw new Error(`Record ${id} needs a Base64 signature.`);
-    }
-
-    return {
-      id,
-      peerId,
-      keyVersion: integrityKeyVersion,
-      timestamp,
-      event: text(event.event),
-      line
-    };
-  });
+  const records = values.map(readAuditRecord);
 
   if (new Set(records.map((record) => record.id)).size !== records.length)
     throw new Error('Audit records must have unique event IDs.');
@@ -110,8 +58,95 @@ export function parseAuditRecords(input: string): AuditRecord[] {
   return records;
 }
 
+function isRequestFormat(version: Json | undefined): boolean {
+  return version === 6 || version === 7;
+}
+
+function readAuditRecord(value: Json): AuditRecord {
+  const [line, event] = auditEnvelope(value);
+  const id = text(event.id, '');
+  const { peerId, timestamp, formatVersion, phase } = event;
+
+  if (!id.trim() || id.length > 255) throw new Error('Each record needs an event ID of 1–255 characters.');
+  if (!validInteger(peerId, 1, 255)) throw new Error(`Record ${id} needs a Keeper peer ID between 1 and 255.`);
+  if (!validInteger(timestamp, 0, Number.MAX_SAFE_INTEGER)) throw new Error(`Record ${id} needs an event name and timestamp.`);
+
+  const keyVersion = auditKeyVersion(id, line, event);
+
+  if (isRequestFormat(formatVersion)) {
+    const requestId = text(event.requestId, '');
+
+    if (!requestId.trim() || requestId.length > 255) throw new Error(`Record ${id} needs a request ID of 1–255 characters.`);
+    if (phase !== 'START' && phase !== 'END') throw new Error(`Record ${id} needs a START or END phase.`);
+
+    if (phase === 'END') {
+      object(event.outcome);
+
+      return { id, peerId, keyVersion, timestamp, event: 'Request completed', requestId, line };
+    }
+
+    object(event.auth);
+    object(event.request);
+
+    return { id, peerId, keyVersion, timestamp, event: eventName(id, event), requestId, line };
+  }
+
+  return { id, peerId, keyVersion, timestamp, event: eventName(id, event), line };
+}
+
+function auditEnvelope(value: Json): [JsonObject, JsonObject] {
+  try {
+    const line = object(value);
+
+    return [line, object(line.event)];
+  } catch {
+    throw new Error('Each audit record must contain an event object.');
+  }
+}
+
+function eventName(id: string, event: JsonObject): string {
+  const name = text(event.event, '');
+
+  if (!name.trim()) throw new Error(`Record ${id} needs an event name and timestamp.`);
+
+  return name;
+}
+
+function auditKeyVersion(id: string, line: JsonObject, event: JsonObject): number | null {
+  const proofs = ['signature', 'mac', 'proof', 'unsigned'].filter((field) => Object.hasOwn(line, field));
+
+  if (proofs.length !== 1) throw new Error(`Record ${id} needs one audit proof or an unsigned marker.`);
+
+  if (isRequestFormat(event.formatVersion)) {
+    if (line.unsigned === true) return null;
+    if (proofs[0] !== 'proof') throw new Error(`Record ${id} needs a format ${event.formatVersion} audit proof.`);
+
+    const proof = object(line.proof);
+
+    return proofVersion(id, proof.macKeyVersion, proof.mac, 'MAC', 1);
+  }
+
+  if (event.formatVersion === 5 && proofs[0] === 'mac')
+    return proofVersion(id, event.macKeyVersion, line.mac, 'MAC', 1);
+  if (event.formatVersion === undefined && proofs[0] === 'signature')
+    return proofVersion(id, event.integrityKeyVersion, line.signature, 'signature', 0);
+
+  throw new Error(`Record ${id} has an unsupported audit format.`);
+}
+
+function proofVersion(id: string, version: Json, proof: Json, kind: string, minimum: number): number {
+  if (!validInteger(version, minimum, 2_147_483_647))
+    throw new Error(`Record ${id} needs an integrity key version between ${minimum} and 2147483647.`);
+
+  const encoded = text(proof, '');
+
+  if (!AUDIT_BASE64.test(encoded) || !atob(encoded).length) throw new Error(`Record ${id} needs a Base64 ${kind}.`);
+
+  return version;
+}
+
 export function groupAuditRecords(records: AuditRecord[], peers: KeeperPeer[]): AuditGroup[] {
-  if (!records.length) throw new Error('Provide at least one signed audit record.');
+  if (!records.length) throw new Error('Provide at least one audit record.');
   if (new Set(peers.map((peer) => peer.id)).size !== peers.length)
     throw new Error('Configured peers must use distinct request routes. Review the peers in System.');
 
@@ -267,14 +302,14 @@ function validateAuditGroups(groups: AuditGroup[]): void {
 
   for (const group of groups)
     for (const record of group.records) {
-      const event = object(record.line.event);
+      const current = readAuditRecord(record.line);
       const origin = group.peer.keeperId ?? Number(group.peer.id);
 
-      if (record.peerId !== origin || event.peerId !== record.peerId)
+      if (record.peerId !== origin || current.peerId !== record.peerId)
         throw new Error('An audit record or its origin changed after review. Review the original records again.');
-      if (event.id !== record.id || event.integrityKeyVersion !== record.keyVersion)
+      if (current.id !== record.id || current.keyVersion !== record.keyVersion || current.requestId !== record.requestId)
         throw new Error('An audit record or its origin changed after review. Review the original records again.');
-      if (event.timestamp !== record.timestamp || event.event !== record.event)
+      if (current.timestamp !== record.timestamp || current.event !== record.event)
         throw new Error('An audit record or its origin changed after review. Review the original records again.');
     }
 }

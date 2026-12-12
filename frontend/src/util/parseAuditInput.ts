@@ -1,4 +1,6 @@
-import type { AuditRecord } from '../model/audit.ts';
+import { MAX_AUDIT_BYTES } from '../constant/audit.ts';
+import type { AuditRecord, AuditWorkerRecord } from '../model/audit.ts';
+import { object, parseJson } from './json.ts';
 
 export function parseAuditInput(input: string, signal: AbortSignal): Promise<AuditRecord[]> {
   return new Promise((resolve, reject) => {
@@ -28,11 +30,16 @@ export function parseAuditInput(input: string, signal: AbortSignal): Promise<Aud
       reject(new DOMException('Aborted', 'AbortError'));
     };
 
-    worker.onmessage = (event: MessageEvent<{ records?: AuditRecord[]; error?: string }>) => {
+    worker.onmessage = (event: MessageEvent<{ records?: AuditWorkerRecord[]; error?: string }>) => {
       finish();
 
-      if (event.data.records) resolve(event.data.records);
-      else reject(new Error(event.data.error ?? 'The audit file could not be read.'));
+      try {
+        if (!event.data.records) throw new Error(event.data.error ?? 'The audit file could not be read.');
+
+        resolve(event.data.records.map((record) => ({ ...record, line: object(parseJson(record.line, MAX_AUDIT_BYTES)) })));
+      } catch (failure) {
+        reject(failure);
+      }
     };
     worker.onerror = () => {
       finish();

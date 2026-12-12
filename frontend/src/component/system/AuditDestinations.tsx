@@ -65,7 +65,7 @@ export function AuditDestinationsView({
           <Notice tone="warning">
             <strong>Audit recording is off</strong>
             <p>
-              This peer does not record signed audit events. Enable audit logging in its configuration to keep a record
+              This peer does not record audit events. Enable audit logging in its configuration to keep a record
               of operations.
             </p>
           </Notice>
@@ -168,7 +168,7 @@ function AuditAvailability({ available, total }: { available: number; total: num
 
   return (
     <p class="audit-destinations-explanation secondary">
-      An operation can continue when at least one destination accepts its audit event.
+      Protected operations require a working audit destination.
     </p>
   );
 }
