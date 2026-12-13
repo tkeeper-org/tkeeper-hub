@@ -1,7 +1,7 @@
 # Keeper integration tests
 
 The functional tests run Hub against a real Keeper v5 cluster built from the
-[pinned submodule](../README.md#keeper-v5-source). They cover key
+[pinned submodule](../README.md#keeper-source). They cover key
 operations, authorization, approvals, concurrent execution, and the operation
 journal through REST and MCP.
 

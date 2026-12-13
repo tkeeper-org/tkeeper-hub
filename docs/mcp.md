@@ -1,8 +1,28 @@
 # MCP endpoint
 
-Hub serves MCP over Streamable HTTP at `/mcp`. Send an SSO access JWT as a
-bearer token with each request.
+Hub serves MCP over Streamable HTTP at `/mcp`. AI agents use it to work with
+Keeper keys under their own identity. Send the agent's SSO access JWT as a
+bearer token with each request. Hub forwards it to Keeper, so the agent's
+Keeper permissions and key policies apply to every tool call. See
+[Security model](security.md).
 Browser clients also need their origin in `HUB_MCP_ALLOWED_ORIGINS`.
+
+## Sign as an agent
+
+1. `identity_list` returns the keys the agent can sign with.
+2. `identity_describe_authority` returns the JSON Schema of the command that a
+   key's policy accepts.
+3. `signature_sign` or `signature_compose` submits the command. Pass a new
+   `idempotencyKey` for each request and reuse it only to repeat that request.
+4. If the policy allows the command, the result arrives in the response. If it
+   requires approvals, the response contains an `operationId`, and approvers
+   see the request in the web app.
+5. `operation_get` returns the state and, after approval, the result. Hub runs
+   the operation as soon as the approvals are complete.
+
+`keeper_emulate` evaluates a command against the policies without signing.
+`operation_cancel` cancels an operation that hasn't started. `tools/list`
+returns every tool with its input schema.
 
 ## Sessions
 

@@ -37,7 +37,6 @@ nb-configuration.xml
 # Local environment
 .env
 .env.*
-!.env.example
 .local-stand/
 /scripts/local-stand
 /scripts/local_stand*.py
@@ -54,5 +53,4 @@ __pycache__/
 /styles/
 
 /config/*
-!/config/explorers.properties.example
 devfiles/
