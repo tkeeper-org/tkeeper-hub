@@ -1,8 +1,9 @@
 # Deploy Hub
 
 Deploy Hub with a Keeper v5 cluster. Use the same Hub version for both images.
-The `io.tkeeper.keeper.tag` image label gives the matching Keeper release. Use the full image tag, such as
-`0.1.2-rc.1`, when deploying a release candidate.
+For a release candidate, use the full image tag, including the `-rc.N` suffix.
+The `io.tkeeper.keeper.revision` label on published images identifies the
+Keeper commit pinned by Hub.
 
 Build the backend and frontend images from the repository root.
 

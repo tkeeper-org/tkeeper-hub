@@ -41,14 +41,13 @@ jobs:
     outputs:
       version: ${{ steps.plan.outputs.version }}
       revision: ${{ steps.plan.outputs.revision }}
-      keeper_tag: ${{ steps.plan.outputs.keeper_tag }}
+      keeper_revision: ${{ steps.plan.outputs.keeper_revision }}
       tags: ${{ steps.plan.outputs.tags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-          submodules: recursive
       - name: Work out the version and tags
         id: plan
         env:
@@ -80,21 +79,7 @@ jobs:
             exit 1
           fi
 
-          keeper_tag="$(git show "$revision:gradle.properties" | sed -n 's/^keeperReleaseTag=//p')"
-          if ! [[ "$keeper_tag" == v5.* && "${keeper_tag#v}" =~ $pattern ]]; then
-            echo "::error::Set keeperReleaseTag in gradle.properties to a Keeper v5 release tag."
-            exit 1
-          fi
           keeper_revision="$(git rev-parse "$revision:external/tkeeper")"
-          keeper_tag_revision="$(git -C external/tkeeper rev-parse --verify --quiet "refs/tags/$keeper_tag^{commit}" || true)"
-          if [ "$keeper_tag_revision" != "$keeper_revision" ]; then
-            echo "::error::Keeper tag $keeper_tag must point to the pinned commit $keeper_revision."
-            exit 1
-          fi
-          if [ -z "$candidate" ] && [[ "$keeper_tag" == *-rc.* ]]; then
-            echo "::error::Stable Hub releases require a stable Keeper tag. The pin is $keeper_tag."
-            exit 1
-          fi
 
           tags="$version"
           if [ -z "$candidate" ]; then
@@ -111,10 +96,10 @@ jobs:
           {
             echo "version=$version"
             echo "revision=$revision"
-            echo "keeper_tag=$keeper_tag"
+            echo "keeper_revision=$keeper_revision"
             echo "tags=$tags"
           } >> "$GITHUB_OUTPUT"
-          echo "Publishing $version from $revision with Keeper $keeper_tag as: $tags" >> "$GITHUB_STEP_SUMMARY"
+          echo "Publishing $version from $revision with Keeper $keeper_revision as: $tags" >> "$GITHUB_STEP_SUMMARY"
 
   backend-app:
     name: Backend application
@@ -193,14 +178,14 @@ jobs:
           ARCH: ${{ matrix.arch }}
           VERSION: ${{ needs.prepare.outputs.version }}
           REVISION: ${{ needs.prepare.outputs.revision }}
-          KEEPER_TAG: ${{ needs.prepare.outputs.keeper_tag }}
+          KEEPER_REVISION: ${{ needs.prepare.outputs.keeper_revision }}
         run: |
           docker buildx build \
             --platform "linux/$ARCH" \
             --file "$DOCKERFILE" \
             --build-arg "HUB_VERSION=$VERSION" \
             --build-arg "HUB_REVISION=$REVISION" \
-            --label "io.tkeeper.keeper.tag=$KEEPER_TAG" \
+            --label "io.tkeeper.keeper.revision=$KEEPER_REVISION" \
             --provenance=false \
             --sbom=false \
             --output "type=image,name=$CANDIDATE,push=true,registry.insecure=true,oci-mediatypes=true" \

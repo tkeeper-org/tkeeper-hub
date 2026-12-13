@@ -34,13 +34,3 @@ dependency updates.
 [CI](.github/workflows/ci.yml) runs the backend checks and builds the frontend
 on Linux and macOS. The [integration test guide](integration-tests/README.md)
 runs the full release gate against a Keeper cluster.
-
-### Keeper v5 source
-
-Hub builds Edict and the integration test cluster from the
-`external/tkeeper` submodule. It uses [Keeper 5.0.0](https://github.com/tkeeper-org/tkeeper/commit/67f9749ca322184c7f33dc26bbf11bc22ba6ffb6).
-Hub clients use `/v1`. Hub calls Keeper through `/v3`, `/healthz` and `/readyz`.
-
-After updating the submodule, [sync Edict](frontend/README.md#update-edict)
-and run `./gradlew releaseGate`. To publish Hub, set `keeperReleaseTag` in
-`gradle.properties` to a published v5 tag pointing to the pinned commit.
