@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
 
 permissions:
@@ -74,6 +73,6 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Test and build Hub
-        run: ./gradlew --no-daemon :check :quarkusBuild
+        run: ./gradlew --no-daemon --stacktrace :check :quarkusBuild
       - name: Build the backend image
         run: docker build -f src/main/docker/Dockerfile.jvm .

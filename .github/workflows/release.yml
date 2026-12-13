@@ -117,7 +117,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Test and build Hub
-        run: ./gradlew --no-daemon :check :quarkusBuild
+        run: ./gradlew --no-daemon --stacktrace :check :quarkusBuild
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-app
