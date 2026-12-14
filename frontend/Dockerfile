@@ -1,4 +1,4 @@
-FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS node-build
+FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS node-build
 
 FROM node-build AS inputs
 WORKDIR /workspace/frontend
@@ -34,7 +34,7 @@ RUN --network=none --mount=type=bind,from=inputs,source=/workspace,target=/works
     && node --test tests/server.test.mjs tests/release-package.test.mjs \
     && cd /output/release && sha256sum --check --strict SHA256SUMS
 
-FROM registry.access.redhat.com/ubi9/nodejs-24-minimal:latest@sha256:b28ac707c01bc8c9a1cbaacc26b8f1589ae1d16fe4927e502928cbb36f7271e0
+FROM registry.access.redhat.com/ubi9/nodejs-24-minimal:latest@sha256:48c70c95bf6b80cf679c85c9e0fd5b380103ae8e41ebbca34b070fa0d880925a
 ARG HUB_VERSION=dev
 ARG HUB_RELEASE=1
 ARG HUB_REVISION=unknown
