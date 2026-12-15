@@ -83,7 +83,7 @@ The [frontend README](frontend/README.md) covers the web app build, checks, and
 dependency updates.
 
 [CI](.github/workflows/ci.yml) runs the backend checks and builds the frontend
-on Linux and macOS. The [integration test guide](integration-tests/README.md)
+on Linux. The [integration test guide](integration-tests/README.md)
 runs the full release gate against a Keeper cluster.
 
 ### Keeper source

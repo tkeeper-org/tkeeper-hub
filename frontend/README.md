@@ -46,7 +46,7 @@ npm test
 npm run build
 ```
 
-CI builds the frontend release on Linux and macOS. It verifies the pinned
+CI builds the frontend release on Linux. It verifies the pinned
 Keeper inputs before installing npm packages. High and critical npm advisories
 fail the job. Browser checks run before packaging. The server tests, packaging
 tests, and checksum verification run separately from the offline build.
