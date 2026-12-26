@@ -140,32 +140,32 @@
     "sha256": "d8652753761fbd54576aed1c2d7cb5e257bf74212800ebfc3bcc67824dcd5ccf"
   },
   "node_modules/@rolldown/binding-darwin-arm64": {
-    "version": "1.2.16",
-    "sha256": "9df641ef60968e5bd580b8cf6c079b0c10315e40116a08047dba80baf7242e74"
+    "version": "1.2.19",
+    "sha256": "40398455957288b6243da2291fe250f9552aa89596ec36ea806d2e575d7b2da6"
   },
   "node_modules/@rolldown/binding-darwin-x64": {
-    "version": "1.2.16",
-    "sha256": "d608da0f995cd7afefb6d9b7bf22ff3da27c0e016bc0e8818b241a615bcbb928"
+    "version": "1.2.19",
+    "sha256": "4f63849faf16bea3b10c190d17f8aa37af844491d6c62ddd1e12857270fb6bb3"
   },
   "node_modules/@rolldown/binding-linux-arm64-gnu": {
-    "version": "1.2.16",
-    "sha256": "7da90304b256926cddeda75668dc127cd42570a3ad5e70ce68e9d88fd0cb9fa2"
+    "version": "1.2.19",
+    "sha256": "a00bfb7fbb73c1a1becc88e4b36c5b0b98d7c43b5e43ca1e7d924df5e7630fbe"
   },
   "node_modules/@rolldown/binding-linux-arm64-musl": {
-    "version": "1.2.16",
-    "sha256": "8cac2908a7a0941a2cfbf470c6decee348bcaa609769563f3d0fd4417c08c3af"
+    "version": "1.2.19",
+    "sha256": "a390bd426fffa58e7da266f5ffeb904df462946f12afff5c800201009fc86e69"
   },
   "node_modules/@rolldown/binding-linux-x64-gnu": {
-    "version": "1.2.16",
-    "sha256": "5138c5689c11f980832501a59c2708dcc83a7515717081f237b396f24970e981"
+    "version": "1.2.19",
+    "sha256": "4060e7f111401f90a55de7e7869891402e20d568ebf8a0e90a3dce1dbedfb7fe"
   },
   "node_modules/@rolldown/binding-linux-x64-musl": {
-    "version": "1.2.16",
-    "sha256": "533dad698018271f23629b2953af615ba41bf873d3aea4c788d26451734cf4a1"
+    "version": "1.2.19",
+    "sha256": "9b97aab8a55db8d9a4a319b5fcfcfc2e78cf3840cdf7d6cef81f65859f6808a8"
   },
   "node_modules/@rolldown/pluginutils": {
-    "version": "1.0.1",
-    "sha256": "ba0ec8644a1b1ab45980a518498964f39d74a4e422dee1065d9ac1eaa9b61c09"
+    "version": "1.1.2",
+    "sha256": "949f2fd0b5c19ec6767f71efdcca408d923f0a36cc0f3c69c0b782703e951f54"
   },
   "node_modules/@types/babel__traverse": {
     "version": "7.28.0",
@@ -616,8 +616,8 @@
     "sha256": "656b853bdf4bca99af273232ff1236517abb22d29ec36cd06f4deeced8791906"
   },
   "node_modules/parse5": {
-    "version": "8.1.0",
-    "sha256": "e8f9becdf98c4fe75b66c4a71712095eee0032494c8704cb181fe535086f6f46"
+    "version": "8.1.1",
+    "sha256": "59576dc936e9f374f8deb42f7e097f9972def595dfd917c8c6def09efc2eb1c0"
   },
   "node_modules/parse5/node_modules/entities": {
     "version": "9.0.0",
@@ -660,8 +660,8 @@
     "sha256": "0d5aa3da825a8f583d44f5005620cde0fbb43a0c5dfb15f984c0766cae6c8d01"
   },
   "node_modules/rolldown": {
-    "version": "1.2.16",
-    "sha256": "82f197ff5676670e98d06cfa884eb9ade48324596e2d6cdedda6c6d696566458"
+    "version": "1.2.19",
+    "sha256": "624f5375579a31f8a2bbe0679bb587134e2dfda5ae86deb41b6c72e3422b49d6"
   },
   "node_modules/saxes": {
     "version": "6.0.0",
@@ -756,8 +756,8 @@
     "sha256": "fb92ec9dfb924d8e339b238a570e69a78268a24beb879d2cbf3c856c3eff4858"
   },
   "node_modules/vite": {
-    "version": "8.3.4",
-    "sha256": "11b6ac92f14bba8432263a52fa3aafce067de9661ed359f0e8d04cfad6f9d8ae"
+    "version": "8.3.8",
+    "sha256": "1c08dcfbe66fc9546f6702a8bafce32be29f834956d4677dc0fa8519c10d7722"
   },
   "node_modules/w3c-xmlserializer": {
     "version": "5.0.0",
