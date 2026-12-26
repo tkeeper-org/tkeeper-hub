@@ -20,6 +20,7 @@ import { OperationIcon } from './OperationIcon.tsx';
 import { ApprovalPanel } from './ApprovalPanel.tsx';
 import { OperationHistory } from './OperationHistory.tsx';
 import { ReviewData } from './ReviewData.tsx';
+import { IssuedToken, hasIssuedToken } from './IssuedToken.tsx';
 import { ReviewNavigation } from '../common/ReviewNavigation.tsx';
 import { REVIEW_VIEWS } from '../../constant/review.ts';
 import { operationReviewDocuments } from '../../util/review.ts';
@@ -144,6 +145,7 @@ export function OperationDetail({
             <div class="operation-review-content">
               <OperationNotice value={value} />
               {payloadVisible && <OperationResponseNotices value={value} />}
+              {hasIssuedToken(value) && <IssuedToken key={id} hub={hub} id={id} />}
               {keyPolicies ? (
                 <KeyPolicyReview hub={hub} kind={kind} policies={keyPolicies} baseline={value.policyBaseline} />
               ) : (

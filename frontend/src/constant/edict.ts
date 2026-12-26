@@ -12,6 +12,12 @@ export const EDICT_INTENTS = [
     detail: 'A JSON request with fields declared by this policy.'
   },
   {
+    id: 'jwt.claims',
+    example: 'issue-token',
+    label: 'JSON Web Token',
+    detail: 'Short-lived access tokens with claims declared by this policy.'
+  },
+  {
     id: 'evm.transaction',
     example: 'send-transaction',
     label: 'EVM transaction',
@@ -90,6 +96,15 @@ export const EDICT_INTENTS = [
     detail: 'Merchants, payment methods and purchase limits.'
   }
 ];
+export const EDICT_DECLARED_INPUTS: Readonly<Record<string, { name: string; fields: string }>> = {
+  custom: { name: 'request', fields: '' },
+  'jwt.claims': {
+    name: 'claims',
+    fields: ['iss: Text', 'sub: Text', 'aud: Text', 'iat: Integer', 'exp: Integer', 'jti: Text']
+      .map((field) => `        ${field}\n`)
+      .join('')
+  }
+};
 export const EDICT_KEYWORDS = new Set([
   'language',
   'authority',
@@ -158,6 +173,22 @@ export const EDICT_CONFIG_FIELDS: Record<
   string,
   Array<{ name: string; label: string; type: string; initial: string; help: string }>
 > = {
+  'jwt.claims': [
+    {
+      name: 'issuer',
+      label: 'Issuer',
+      type: 'Text',
+      initial: '"https://hub.example.com/v1/openid/KEY_ID"',
+      help: 'Must equal the iss claim. Use the public Hub address and the key ID, so that verifiers can find the key.'
+    },
+    {
+      name: 'maxTtlSeconds',
+      label: 'Maximum lifetime (seconds)',
+      type: 'Integer',
+      initial: '900',
+      help: 'The longest token lifetime, from 1 to 3600 seconds.'
+    }
+  ],
   'evm.transaction': [
     { name: 'chainId', label: 'Chain ID', type: 'Integer', initial: '1', help: 'Required for declared contract calls.' }
   ],
@@ -196,6 +227,7 @@ export const EDICT_CONFIG_FIELDS: Record<
   ]
 };
 export const EDICT_NATIVE_UNITS: Record<string, string> = {
+  'jwt.claims': 'Token times are Unix seconds. The issuer and maximum lifetime are checked before the rules.',
   'ssh.certificate':
     'Compare a forced command in full. A null forced command permits any command; null source addresses permit any address.',
   'evm.transaction':

@@ -38,6 +38,18 @@ in MCP. To follow an operation as it changes, open
 `id` is the operation version. A stream closes after 30 seconds. Reconnect with
 `Last-Event-ID` to continue from the last event.
 
+### JWTs
+
+Hub never writes an issued JWT or its signature to the operation journal.
+Without approvals, the signing response contains the token. Hub doesn't store it,
+and repeating the request with the same idempotency key returns `410` with
+`RESULT_NOT_RETAINED`. Submit a new request with a new key.
+
+When the policy requires approvals, Hub keeps the token separately until its
+`exp`, for one hour at most. The requester takes it once with
+`POST /v1/operations/{operationId}/result` or `operation_take_result` in MCP.
+Hub deletes the token as it returns it.
+
 If a request ends with an unknown outcome, check the operation journal before
 retrying it.
 

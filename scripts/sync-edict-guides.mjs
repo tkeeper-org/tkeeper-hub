@@ -20,6 +20,7 @@ const common = [
 ].map((name) => `docs/edict/${name}.md`);
 const intents = {
   custom: 'docs/signing-and-authorities/edict.md',
+  'jwt.claims': 'docs/signing-and-authorities/jwt.md',
   'evm.transaction': 'docs/digital-assets/evm.md',
   'evm.7702': 'docs/digital-assets/evm.md',
   'evm.2612': 'docs/digital-assets/evm.md',

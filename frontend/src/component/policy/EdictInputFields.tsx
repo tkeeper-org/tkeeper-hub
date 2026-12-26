@@ -2,7 +2,7 @@ import { useFormPending } from '../../util/useFormPending.ts';
 import { useState } from 'preact/hooks';
 import type { EdictDeclaration, EdictDocument } from '../../model/edict.ts';
 import type { EdictFieldDraft } from '../../model/edict-builder.ts';
-import { EDICT_IDENTIFIER } from '../../constant/edict.ts';
+import { EDICT_DECLARED_INPUTS, EDICT_IDENTIFIER } from '../../constant/edict.ts';
 import { edictFieldSource } from '../../util/edict-document.ts';
 import { edictType } from '../../util/edict-types.ts';
 import { EdictLiteralInput, EdictTypeSelect } from './EdictFormControls.tsx';
@@ -23,7 +23,7 @@ export function EdictInputFields({
   onCancel: () => void;
   onPendingChange?: (pending: boolean) => void;
 }) {
-  const [name, setName] = useState(declaration?.name ?? (struct ? '' : 'request'));
+  const [name, setName] = useState(declaration?.name ?? (struct ? '' : (EDICT_DECLARED_INPUTS[document.intent]?.name ?? 'request')));
   const [mode, setMode] = useState(declaration?.type ? 'reference' : 'fields');
   const [reference, setReference] = useState(declaration?.type ?? 'Map<Text, Number>');
 

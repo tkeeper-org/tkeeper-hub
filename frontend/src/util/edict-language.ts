@@ -13,6 +13,7 @@ import {
 } from '../constant/edict-editor.ts';
 import {
   EDICT_APPROVER_REFERENCE,
+  EDICT_DECLARED_INPUTS,
   EDICT_IDENTIFIER,
   EDICT_INTENTS,
   EDICT_KEYWORDS,
@@ -84,16 +85,17 @@ export function analyzeEdict(source: string): EdictAnalysis {
   if (policies.length > 1) add('An authority has exactly one policy block.', policies[1]);
 
   const inputs = document.declarations.filter((item) => item.kind === 'inputDeclaration');
-  const invalidCustomInputs = document.intent === 'custom' && (inputs.length !== 1 || inputs[0].name !== 'request');
+  const declared = EDICT_DECLARED_INPUTS[document.intent];
+  const invalidDeclaredInputs = declared && (inputs.length !== 1 || inputs[0].name !== declared.name);
 
-  if (invalidCustomInputs) add('A custom policy needs exactly one input named request.', document.node);
+  if (invalidDeclaredInputs) add(`This policy needs exactly one input named ${declared.name}.`, document.node);
 
-  const invalidCustomInputType =
-    document.intent === 'custom' &&
+  const invalidDeclaredInputType =
+    declared &&
     inputs[0]?.type &&
     !['Record', 'Map'].includes(edictType(inputs[0].type, document).kind);
 
-  if (invalidCustomInputType) add('Input request must be a record or a map.', inputs[0].node);
+  if (invalidDeclaredInputType) add(`Input ${declared.name} must be a record or a map.`, inputs[0].node);
 
   const names = new Set<string>();
 

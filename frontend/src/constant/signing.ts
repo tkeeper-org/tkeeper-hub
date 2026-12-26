@@ -30,6 +30,7 @@ export const SIGNING_PAYLOAD_NOTES: Record<string, Record<string, string>> = {
     transaction: 'Unsigned Stellar transaction envelope encoded as Base64 XDR.',
     networkPassphrase: 'Must match the network configured in the authority.'
   },
+  'jwt.claims': { claims: 'The exact claims to sign. Times are Unix seconds.' },
   'ssh.certificate': {
     publicKey64: 'Base64 part of the OpenSSH public key line to certify.',
     nonce64: '16 to 64 random bytes encoded as Base64.',

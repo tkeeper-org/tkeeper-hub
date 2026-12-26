@@ -18,7 +18,8 @@ Browser clients also need their origin in `HUB_MCP_ALLOWED_ORIGINS`.
    requires approvals, the response contains an `operationId`, and approvers
    see the request in the web app.
 5. `operation_get` returns the state and, after approval, the result. Hub runs
-   the operation as soon as the approvals are complete.
+   the operation as soon as the approvals are complete. For a JWT, take the
+   token once with `operation_take_result`.
 
 `keeper_emulate` evaluates a command against the policies without signing.
 `operation_cancel` cancels an operation that hasn't started. `tools/list`

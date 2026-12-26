@@ -1,8 +1,8 @@
 # Security model
 
 Hub has no privileges in Keeper. It has no service account, administrator
-token, signing key, or Keeper permission of its own. Each call it sends to
-Keeper uses one of two credentials, and both belong to the caller:
+token, signing key, or Keeper permission of its own. Each protected call it
+sends to Keeper uses one of two credentials, and both belong to the caller:
 
 | Credential | Source | Used for |
 | --- | --- | --- |
@@ -10,7 +10,9 @@ Keeper uses one of two credentials, and both belong to the caller:
 | Mandate | Issued by Keeper to the caller for one operation | Running that operation |
 
 Hub calls `/healthz` and `/readyz` without a credential to check whether a
-peer is reachable.
+peer is reachable. It also reads the public documents of
+[JWT issuers](jwt-issuers.md) without a credential. Keeper decides which keys
+have them.
 
 ## Caller's rights
 
@@ -53,6 +55,10 @@ Hub's database holds operations with their requests, approvals, and results,
 policy sources and published versions, and approver invitations. It stores an
 invitation token only as its SHA-256 hash. It doesn't store SSO tokens.
 
+Issued JWTs and their signatures aren't part of a saved operation. A token that
+needed approval stays in a separate table until the requester takes it or it
+expires, for one hour at most. Database backups made in that time contain it.
+
 The OCI pull credentials let Keeper peers read published policies from Hub.
 They don't grant access to Keeper.
 
@@ -71,6 +77,11 @@ A compromised Hub can't:
 - change an approved operation or run it after its mandate expires;
 - make Keeper accept a policy version other than the digest the key refers
   to.
+
+Services that read [JWT verification keys](jwt-issuers.md#trust-and-hosting) from
+Hub are an exception. They trust Hub for the key itself, so a compromised Hub
+can make them accept forged tokens. Host those documents separately when that
+matters.
 
 Issue short-lived access tokens and scope agent identities in Keeper to the
 keys and operations they need.

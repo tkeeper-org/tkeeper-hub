@@ -1530,6 +1530,7 @@
       }
     }
   },
+  "jwt.claims" : { },
   "mcintent.mandate" : {
     "Action" : {
       "kind" : "Record",

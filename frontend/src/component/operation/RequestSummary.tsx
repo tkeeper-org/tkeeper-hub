@@ -1,20 +1,16 @@
-import {
-  COMMAND_SUMMARY_HIDDEN,
-  COMMAND_SUMMARY_WRAPPERS,
-  MAX_COMMAND_SUMMARY_DEPTH,
-  MAX_COMMAND_SUMMARY_ROWS,
-  REQUEST_SUMMARY_HIDDEN
-} from '../../constant/review.ts';
+import { REQUEST_SUMMARY_HIDDEN } from '../../constant/review.ts';
 import { INTENT_LIST_THRESHOLD } from '../../constant/transaction-preview.ts';
 import type { Json, JsonObject } from '../../model/hub.ts';
 import { metadataOf } from '../../util/approver.ts';
 import { object, text } from '../../util/json.ts';
+import { commandFields } from '../../util/request-fields.ts';
 import { fieldLabel } from '../../util/schema.ts';
 import { requiresTransactionReview } from '../../util/transaction-review.ts';
 import { evmAuthorizationDetails } from '../../util/evm-authorization-review.ts';
 import { isJsonNumber, jsonNumberSource } from '../../util/json-number.ts';
 import { IntentListReview } from './IntentListReview.tsx';
 import { EvmAuthorizationReview } from './EvmAuthorizationReview.tsx';
+import { RequestFieldRows } from './RequestFields.tsx';
 import type { ComponentChildren } from 'preact';
 
 type SummaryRow = [label: string, value: string | string[]];
@@ -55,13 +51,12 @@ export function RequestSummary({ value, showKey = true, showPolicies = true, sho
   const command = value.command;
   const hasCommandObject = command && typeof command === 'object' && !Array.isArray(command);
   const authorization = hasCommandObject ? evmAuthorizationDetails(command) : null;
+  const fields = hasCommandObject && !authorization && !requiresTransactionReview(value) ? commandFields(command) : [];
 
   if (hasCommandObject) {
     const authority = showAuthority ? requestSigningAuthority(value) : '';
 
     if (authority) rows.push(['Signing authority', authority]);
-
-    if (!authorization && !requiresTransactionReview(value)) appendFields(command.artifact ?? command, [], rows);
   }
 
   if ('policy' in value) {
@@ -72,7 +67,7 @@ export function RequestSummary({ value, showKey = true, showPolicies = true, sho
     else rows.push(['Key protection', 'No key approvals or expiration dates']);
   }
 
-  const summary = rows.length ? (
+  const summary = rows.length || fields.length ? (
     <dl class="review-list request-summary">
       {rows.map(([label, item], index) => (
         <div key={index}>
@@ -82,6 +77,7 @@ export function RequestSummary({ value, showKey = true, showPolicies = true, sho
           </dd>
         </div>
       ))}
+      <RequestFieldRows fields={fields} />
     </dl>
   ) : null;
 
@@ -156,28 +152,6 @@ function appendKeyProtection(policy: JsonObject, rows: SummaryRow[]) {
   }
 
   rows.push(['Process older generations', policy.allowHistoricalProcess === false ? 'No' : 'Yes']);
-}
-
-function appendFields(value: Json, path: string[], rows: SummaryRow[]) {
-  if (rows.length >= MAX_COMMAND_SUMMARY_ROWS || path.length > MAX_COMMAND_SUMMARY_DEPTH) return;
-
-  if (value === null) return;
-
-  if (typeof value === 'object' && !Array.isArray(value) && !isJsonNumber(value)) {
-    for (const [name, item] of Object.entries(value)) {
-      if (COMMAND_SUMMARY_HIDDEN.has(name)) continue;
-
-      appendFields(item, [...path, name], rows);
-    }
-  } else {
-    const name =
-      path
-        .filter((part) => !COMMAND_SUMMARY_WRAPPERS.has(part))
-        .map(fieldLabel)
-        .join(' · ') || 'Command';
-
-    rows.push([name, Array.isArray(value) ? `${value.length} items` : display(value)]);
-  }
 }
 
 function display(value: Json): string {

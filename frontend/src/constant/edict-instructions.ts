@@ -12,5 +12,6 @@ Keep registry approver references digest-pinned. Use public keys only; never req
 
 export const EDICT_AUTHORING_INPUTS: Readonly<Record<string, string>> = {
   custom: 'Declare exactly one input named request with a record or Map<Text, T> shape.',
+  'jwt.claims': 'Declare exactly one input named claims. It must declare iss, sub, aud, iat, exp and jti, and any other claim a token may contain. Claims cannot have defaults. Set issuer and maxTtlSeconds in config.',
   'x509.tbs-certificate': 'Use the built-in certificate inputs, including subject, issuer, validity and extensions. The optional validity.notBefore and validity.notAfter fields contain text timestamps.'
 };

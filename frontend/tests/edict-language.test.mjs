@@ -783,6 +783,36 @@ test('a compiler field error suggests a null check only for known fields on the 
   );
 });
 
+test('JSON field names survive a form edit and the declared name stays in the rules', () => {
+  const source = `authority "aws-tokens" {
+    intent = "jwt.claims"
+    version = "1"
+    config {
+        issuer = "https://id.example"
+        maxTtlSeconds = 900
+    }
+    input claims {
+        iss: Text
+        project: Text as "https://aws.amazon.com/tags/principal_tags/Project"
+        level: Integer as "access-level" = 1
+    }
+    policy "tokens" {
+        allow if (claims.project == "billing" and caller.subject == claims.iss)
+    }
+}`;
+  const document = checked(source);
+  const [, project, level] = document.declarations.find((item) => item.kind === 'inputDeclaration').fields;
+
+  assert.deepEqual([project.name, project.jsonName], ['project', 'https://aws.amazon.com/tags/principal_tags/Project']);
+  assert.deepEqual([level.name, level.jsonName, level.defaultSource], ['level', 'access-level', '1']);
+
+  for (const field of [project, level])
+    assert.equal(edictFieldSource(field.name, field.type, field.defaultSource, field.jsonName), field.node.text);
+
+  assert.deepEqual(analyzeEdict(source).issues, []);
+  assert.ok(analyzeEdict(source.replace('input claims', 'input request')).issues.some(({ message }) => message.includes('named claims')));
+});
+
 test('a declaration named caller hides the authenticated caller', () => {
   const document = checked(createEdict('custom').replace('    policy', '    let caller = 5\n\n    policy'));
 

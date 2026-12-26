@@ -92,6 +92,12 @@ export const EDICT_TEMPLATES: PolicyTemplate[] = [
     "documentation": "docs/edict/README.md"
   },
   {
+    "id": "jwt-access",
+    "type": "jwt.claims",
+    "source": "language \"edict-v1\"\n\nauthority \"jwt-access\" {\n    intent = \"jwt.claims\"\n    version = \"1\"\n    title = \"Short-lived access tokens for agents\"\n\n    config {\n        issuer = \"https://hub.example.com/v1/openid/agent-access\"\n        maxTtlSeconds = 900\n    }\n\n    input claims {\n        iss: Text\n        sub: Text\n        aud: Text\n        iat: Integer\n        exp: Integer\n        jti: Text\n        role: Text\n    }\n\n    policy \"read-only-access\" {\n        allow \"viewer\" when {\n            claims.aud == \"k8s-prod\"\n            claims.role == \"viewer\"\n        }\n    }\n}\n",
+    "documentation": "docs/edict/README.md"
+  },
+  {
     "id": "ap2-payment",
     "type": "ap2.mandate",
     "source": "language \"edict-v1\"\n\nauthority \"ap2-payment\" {\n    intent = \"ap2.mandate\"\n    version = \"1\"\n\n    config {\n        merchants = {\n            officeShop = {\n                website = \"https://office.example\"\n            }\n        }\n        methods = {\n            companyCard = {\n                id = \"card-1\"\n                type = \"card\"\n            }\n        }\n    }\n\n    policy \"office-purchases\" {\n        let maxPerPurchase = 10000\n        let maxPerRequest = 15000\n        deny \"request-total\" when {\n            not request.allAmountsKnown or purchases.map(p -> p.payment.amount).sum() > maxPerRequest\n        }\n        allow \"office-purchase\" when {\n            action.kind == \"purchase\"\n            checkout.content.merchant.website == merchants.officeShop.website\n            payment.payee.website == merchants.officeShop.website\n            payment.instrument.id == methods.companyCard.id\n            payment.instrument.type == methods.companyCard.type\n            payment.currency == \"USD\"\n            payment.amount <= maxPerPurchase\n        }\n    }\n}\n",

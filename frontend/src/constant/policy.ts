@@ -98,6 +98,10 @@ export const POLICY_TEMPLATE_LABELS: Record<string, { title: string; description
     title: 'SSH command',
     description: 'Permit one command on production hosts with a short-lived certificate.'
   },
+  'jwt-access': {
+    title: 'Agent access token',
+    description: 'Issue short-lived tokens for one audience and role.'
+  },
   'ap2-payment': { title: 'AP2 payment', description: 'Limit merchants, payment methods and purchase totals.' },
   'mcintent-payment': {
     title: 'Mastercard Verifiable Intent',

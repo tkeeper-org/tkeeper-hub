@@ -1,0 +1,29 @@
+language "edict-v1"
+
+authority "jwt-access" {
+    intent = "jwt.claims"
+    version = "1"
+    title = "Short-lived access tokens for agents"
+
+    config {
+        issuer = "https://hub.example.com/v1/openid/agent-access"
+        maxTtlSeconds = 900
+    }
+
+    input claims {
+        iss: Text
+        sub: Text
+        aud: Text
+        iat: Integer
+        exp: Integer
+        jti: Text
+        role: Text
+    }
+
+    policy "read-only-access" {
+        allow "viewer" when {
+            claims.aud == "k8s-prod"
+            claims.role == "viewer"
+        }
+    }
+}

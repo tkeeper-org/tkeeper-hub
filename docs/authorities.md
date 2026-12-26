@@ -17,6 +17,9 @@ published version in **Identity Keys**. The
 [Edict guide](../src/main/resources/policies/guide.md) covers the policy
 language and publication.
 
+For `jwt.claims`, see [JWT issuers](jwt-issuers.md) for the issuer address and
+the public verification keys.
+
 Policies can read `caller.subject` and `caller.issuer`. A simulation uses your
 own identity unless the API request sets `caller`.
 

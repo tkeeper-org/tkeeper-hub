@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |-
     Public REST contract for TKeeper Hub. Use the Hub origin as the SDK base URL.
-    Send the existing SSO access JWT as Authorization: Bearer <token>. /auth/config is public.
+    Send the existing SSO access JWT as Authorization: Bearer <token>. /auth/config and /v1/openid are public.
     Native commands preserve Keeper status and selected response headers. Saved commands can
     return 202 with an OperationView; execution may fail after HTTP 200, so inspect operation state.
     X-OP-ID and X-OP-HASH64 identify a decoded Keeper operation. The execute route returns these
@@ -27,6 +27,8 @@ tags:
     description: SSO discovery and verified identity
   - name: Keys
     description: Key lifecycle and key-specific capabilities
+  - name: OpenID
+    description: Public verification keys of JWT issuers
   - name: Identities
     description: Native identities and authority command schemas
   - name: Signatures
@@ -480,6 +482,65 @@ paths:
       x-keeper-operation:
         method: GET
         path: /v3/identity/{keyId}/public
+  /v1/openid/{keyId}/.well-known/openid-configuration:
+    get:
+      operationId: getOpenIdConfiguration
+      tags:
+        - OpenID
+      summary: Read the OpenID provider metadata of a JWT key
+      description: Public. Returns 404 unless the active key has only jwt.claims authorities and they
+        name the same HTTPS issuer. The issuer comes from the authority, and jwks_uri is the
+        issuer followed by /jwks.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/OpenIdKeyId'
+      responses:
+        '200':
+          description: Provider metadata as defined by OpenID Connect Discovery 1.0
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/PublicCacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenIdProviderMetadata'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+      x-keeper-operation:
+        method: GET
+        path: /v3/openid/{keyId}/.well-known/openid-configuration
+  /v1/openid/{keyId}/jwks:
+    get:
+      operationId: getOpenIdKeys
+      tags:
+        - OpenID
+      summary: Read the JSON Web Key Set of a JWT key
+      description: Public. Returns 404 unless the active key has only jwt.claims authorities.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/OpenIdKeyId'
+      responses:
+        '200':
+          description: Key set as defined by RFC 7517
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/PublicCacheControl'
+          content:
+            application/jwk-set+json:
+              schema:
+                $ref: '#/components/schemas/JsonWebKeySet'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonWebKeySet'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+      x-keeper-operation:
+        method: GET
+        path: /v3/openid/{keyId}/jwks
   /v1/intents/preview:
     post:
       tags: [Signatures]
@@ -609,6 +670,7 @@ paths:
                   - $ref: '#/components/schemas/SignedTransaction'
                   - $ref: '#/components/schemas/SignedSolanaTransaction'
                   - $ref: '#/components/schemas/PaymentCredential'
+                  - $ref: '#/components/schemas/SignedJwt'
                   - $ref: '#/components/schemas/SignedSshCertificate'
                   - $ref: '#/components/schemas/CalculatedSignature'
         '202':
@@ -969,6 +1031,42 @@ paths:
                 $ref: '#/components/schemas/OperationView'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/operations/{operationId}/result:
+    post:
+      operationId: takeOperationResult
+      tags:
+        - Operations
+      summary: Take the JWT of an approved operation once
+      description: Only for the requester of a jwt.claims operation that needed approval. Hub deletes the result
+        when it returns it, and at the token's exp at the latest. The operation itself never contains the token or
+        its signature. Returns 409 while the operation is unfinished, and 410 with RESULT_NOT_RETAINED when
+        the result was taken, has expired or was never kept.
+      parameters:
+        - name: operationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Signed token, or the raw signature for an operation submitted to /v1/signatures
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SignedJwt'
+                  - $ref: '#/components/schemas/CalculatedSignature'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Error'
+        '410':
+          $ref: '#/components/responses/Error'
         default:
           $ref: '#/components/responses/Error'
   /v1/operations/{operationId}/cancel:
@@ -3947,6 +4045,7 @@ components:
         - $ref: '#/components/schemas/PaymentMandatesArtifact'
         - $ref: '#/components/schemas/BitcoinTransactionArtifact'
         - $ref: '#/components/schemas/X509TbsCertificateArtifact'
+        - $ref: '#/components/schemas/JwtClaimsArtifact'
         - $ref: '#/components/schemas/SshCertificateArtifact'
     SignatureScheme:
       type: string
@@ -4081,6 +4180,26 @@ components:
             DER TBSCertificate. Keeper v5 requires an AlgorithmIdentifier without parameters
             that matches the issuer key. Supported algorithms are ecdsa-with-SHA256,
             Ed25519, ML-DSA-44, ML-DSA-65 and ML-DSA-87.
+    JwtClaimsArtifact:
+      type: object
+      additionalProperties: false
+      description: |
+        Artifact for `jwt.claims`. Keeper builds the ES256 header and signs exactly these claims.
+        `iss`, `sub`, `aud`, `iat`, `exp`, and `jti` are required. The authority declares any other claims.
+        `sub` must equal the authenticated caller unless the authority configures `subject = "policy"`.
+      required: [claims]
+      properties:
+        typ:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9][A-Za-z0-9!#$&^_.+/-]{0,63}$
+          default: JWT
+          description: Must equal the `typ` configured by the selected authority. Approvals sign the resolved value.
+        claims:
+          type: object
+          additionalProperties: true
+          required: [iss, sub, aud, iat, exp, jti]
     SshCertificateArtifact:
       type: object
       additionalProperties: false
@@ -7210,6 +7329,23 @@ components:
             type: array
             items:
               type: string
+    SignedJwt:
+      type: object
+      additionalProperties: false
+      required: [type, token, generation, imposters]
+      properties:
+        type:
+          type: string
+          enum: [jwt.claims]
+        token:
+          type: string
+          description: Compact ES256 JWS. A bearer credential until its `exp`.
+        generation:
+          $ref: '#/components/schemas/Generation'
+        imposters:
+          type: array
+          items:
+            type: string
     SignedSshCertificate:
       type: object
       additionalProperties: false
@@ -7227,6 +7363,64 @@ components:
           type: array
           items:
             type: string
+    OpenIdProviderMetadata:
+      type: object
+      required: [issuer, jwks_uri, response_types_supported, subject_types_supported, id_token_signing_alg_values_supported]
+      properties:
+        issuer:
+          type: string
+          format: uri
+          description: Issuer configured in the JWT authority. Equals the iss claim of its tokens.
+        jwks_uri:
+          type: string
+          format: uri
+        response_types_supported:
+          type: array
+          items:
+            type: string
+        subject_types_supported:
+          type: array
+          items:
+            type: string
+        id_token_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+            const: ES256
+        claims_supported:
+          type: array
+          items:
+            type: string
+    JsonWebKeySet:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [kty, crv, x, y, use, alg, kid]
+            properties:
+              kty:
+                type: string
+                const: EC
+              crv:
+                type: string
+                const: P-256
+              x:
+                type: string
+              y:
+                type: string
+              use:
+                type: string
+                const: sig
+              alg:
+                type: string
+                const: ES256
+              kid:
+                type: string
+                description: RFC 7638 SHA-256 thumbprint. Keeper writes the same value to the token header.
     PolicyCaller:
       type: object
       additionalProperties: false
@@ -7456,6 +7650,12 @@ components:
               message:
                 type: string
   parameters:
+    OpenIdKeyId:
+      name: keyId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/KeyId'
     OciRepository:
       name: repository
       in: path
@@ -7560,6 +7760,10 @@ components:
       description: Quoted ETag from the current approver record. Missing/stale preconditions are rejected
         by Keeper.
   headers:
+    PublicCacheControl:
+      schema:
+        type: string
+        const: public, max-age=300
     OciDigest:
       description: SHA-256 of the complete manifest or blob
       schema:

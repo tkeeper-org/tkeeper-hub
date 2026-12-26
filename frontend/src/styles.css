@@ -8665,6 +8665,44 @@ button.operation-policy-row:hover {
   gap: 4px 16px;
   padding: 8px 0;
 }
+.request-summary > div.request-group,
+.request-fields > div.request-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.request-group > dd {
+  min-width: 0;
+}
+.request-fields {
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--border);
+}
+.request-fields > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 141px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 5px 0;
+}
+.request-fields dt,
+.request-fields dd {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.request-fields dt {
+  color: var(--secondary);
+}
+.request-fields dd {
+  margin: 0;
+}
+.request-group .request-raw {
+  margin: 0;
+  overflow: auto;
+  font-size: 12px;
+}
 .operation-request .review-list dt,
 .operation-details .review-list dt,
 .review-overview .review-list dt {
@@ -8924,6 +8962,7 @@ button.operation-policy-row:hover {
   .operation-request .request-summary > div,
   .operation-metadata > div,
   .review-overview .request-summary > div,
+  .request-fields > div,
   .intent-fields > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;

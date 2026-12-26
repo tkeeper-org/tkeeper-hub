@@ -116,7 +116,6 @@ test('permits show allowances, and zero-address delegation shows revocation and 
 test('unrecognized authorization shapes retain the underlying fields', () => {
   const text = authorizationSummary('evm.3009', { authorization: { operation: 'futureOperation', other: 'example' } });
 
-  assert.match(text, /Authorization · Operation futureOperation/);
-  assert.match(text, /Authorization · Other example/);
+  assert.equal(text, 'Authorization Operation futureOperation Other example');
   assert.doesNotMatch(text, /Authorize transfer|Cancel authorization/);
 });

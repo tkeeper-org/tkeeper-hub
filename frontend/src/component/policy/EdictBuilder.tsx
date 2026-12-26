@@ -1,5 +1,5 @@
 import { POLICY_ID } from '../../constant/policy.ts';
-import { EDICT_APPROVAL_GROUP, EDICT_INTENTS, EDICT_NATIVE_UNITS } from '../../constant/edict.ts';
+import { EDICT_APPROVAL_GROUP, EDICT_DECLARED_INPUTS, EDICT_INTENTS, EDICT_NATIVE_UNITS } from '../../constant/edict.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { EdictDeclaration, EdictDocument, EdictRule, EdictType } from '../../model/edict.ts';
 import { EDICT_NATIVE_MODULES } from '../../constant/edict-wire.ts';
@@ -539,19 +539,19 @@ export function EdictBuilder({
           <section class="edict-build-section">
             <div class="section-heading">
               <div>
-                <h2>{document.intent === 'custom' ? 'Request fields' : 'Request settings'}</h2>
+                <h2>{EDICT_DECLARED_INPUTS[document.intent] ? 'Request fields' : 'Request settings'}</h2>
                 <p>
-                  {document.intent === 'custom'
+                  {EDICT_DECLARED_INPUTS[document.intent]
                     ? 'Declare the values that rules can read.'
                     : (EDICT_NATIVE_UNITS[document.intent] ?? 'Inputs come from the signed artifact.')}
                 </p>
               </div>
             </div>
-            {document.intent === 'custom' ? (
+            {EDICT_DECLARED_INPUTS[document.intent] &&
               document.declarations
                 .filter((item) => item.kind === 'inputDeclaration')
-                .map((item) => declarationRow(item, 'input'))
-            ) : (
+                .map((item) => declarationRow(item, 'input'))}
+            {document.intent !== 'custom' && (
               <>
                 <button
                   type="button"

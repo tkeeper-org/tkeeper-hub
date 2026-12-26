@@ -48,6 +48,7 @@ test('agentic payments and certificate signing have dedicated categories', () =>
 
   assert.deepEqual(kindsIn('Agentic Payments'), ['intent:ap2.mandate', 'intent:mcintent.mandate']);
   assert.deepEqual(kindsIn('Certificates'), ['intent:x509.tbs-certificate', 'intent:ssh.certificate']);
+  assert.deepEqual(kindsIn('Tokens'), ['intent:jwt.claims']);
   assert.deepEqual(kindsIn('Calls'), ['intent:custom']);
   assert.deepEqual(OPERATION_TYPE_OPTIONS.filter(({ group }) => group === 'Blockchain').map(({ label }) => label),
     ['EVM', 'Bitcoin', 'XRP', 'Solana', 'Stellar', 'TRON']);

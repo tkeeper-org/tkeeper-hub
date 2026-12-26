@@ -23,8 +23,7 @@ export const REQUEST_SUMMARY_HIDDEN = new Set(['approvals', 'policy', 'command',
 export const COMMAND_SUMMARY_HIDDEN = new Set(['type', 'authorityId']);
 export const COMMAND_SUMMARY_WRAPPERS = new Set(['artifact', 'typed', 'payload']);
 
-export const MAX_COMMAND_SUMMARY_ROWS = 32;
-export const MAX_COMMAND_SUMMARY_DEPTH = 4;
+export const MAX_REQUEST_FIELD_DEPTH = 6;
 
 export const TASK_DECISION_MESSAGES: Readonly<Record<string, string>> = {
   DENY: 'This request would be blocked.',

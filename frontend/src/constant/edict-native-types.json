@@ -1,5 +1,6 @@
 {
   "custom" : { },
+  "jwt.claims" : { },
   "evm.transaction" : {
     "call" : {
       "kind" : "Optional",

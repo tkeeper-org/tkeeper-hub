@@ -1,4 +1,4 @@
-import { EDICT_MIXED_CASE_ADDRESS, EDICT_CONFIG_FIELDS, EDICT_KEYWORDS } from '../constant/edict.ts';
+import { EDICT_MIXED_CASE_ADDRESS, EDICT_CONFIG_FIELDS, EDICT_DECLARED_INPUTS, EDICT_KEYWORDS } from '../constant/edict.ts';
 import { EDICT_EVM_ADDRESS } from '../constant/edict-wire.ts';
 import type { EdictDeclaration, EdictDocument, EdictNode } from '../model/edict.ts';
 import { child, children, parseEdict, terminals, unquote } from '../language/edict/parser.ts';
@@ -37,7 +37,11 @@ export function normalizeEdictAddresses(source: string): string {
 export function createEdict(intent = 'custom', id = 'new-authority'): string {
   const config = EDICT_CONFIG_FIELDS[intent]?.map((field) => `        ${field.name} = ${field.initial}`).join('\n');
 
-  return `language "edict-v1"\n\nauthority ${edictText(id)} {\n    intent = ${edictText(intent)}\n    version = "1"\n${intent === 'custom' ? '\n    input request {\n    }\n' : config ? `\n    config {\n${config}\n    }\n` : ''}\n    policy "request-rules" {\n        default deny\n    }\n}\n`;
+  const declared = EDICT_DECLARED_INPUTS[intent];
+  const settings = config ? `\n    config {\n${config}\n    }\n` : '';
+  const input = declared ? `\n    input ${declared.name} {\n${declared.fields}    }\n` : '';
+
+  return `language "edict-v1"\n\nauthority ${edictText(id)} {\n    intent = ${edictText(intent)}\n    version = "1"\n${settings}${input}\n    policy "request-rules" {\n        default deny\n    }\n}\n`;
 }
 
 export function editEdict(source: string, edits: Array<{ from: number; to: number; text: string }>): string {
