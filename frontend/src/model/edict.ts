@@ -23,6 +23,7 @@ export interface EdictToken extends EdictRange {
 export interface EdictField extends EdictRange {
   name: string;
   type: string;
+  jsonName?: string;
   defaultSource?: string;
   node: EdictNode;
 }

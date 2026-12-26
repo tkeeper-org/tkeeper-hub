@@ -17,6 +17,9 @@ published version in **Identity Keys**. The
 [Edict guide](../src/main/resources/policies/guide.md) covers the policy
 language and publication.
 
+Policies can read `caller.subject` and `caller.issuer`. A simulation uses your
+own identity unless the API request sets `caller`.
+
 ## Explorer links
 
 The signing preview links transaction IDs and addresses to a block explorer.

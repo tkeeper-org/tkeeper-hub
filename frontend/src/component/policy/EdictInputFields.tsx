@@ -31,7 +31,8 @@ export function EdictInputFields({
     declaration?.fields.map((field) => ({
       name: field.name,
       type: field.type,
-      defaultSource: field.defaultSource ?? ''
+      defaultSource: field.defaultSource ?? '',
+      jsonName: field.jsonName
     })) ?? []
   );
 
@@ -55,7 +56,7 @@ export function EdictInputFields({
     }
 
     const kind = struct ? 'struct' : 'input';
-    const members = fields.map((field) => '        ' + edictFieldSource(field.name, field.type, field.defaultSource));
+    const members = fields.map((field) => '        ' + edictFieldSource(field.name, field.type, field.defaultSource, field.jsonName));
 
     onApply(`${kind} ${name} {\n${members.join('\n')}\n    }`);
   }

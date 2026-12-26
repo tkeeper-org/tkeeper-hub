@@ -113,10 +113,11 @@ export function replaceEdictDeclaration(
     : appendEdictDeclaration(source, document, text);
 }
 
-export function edictFieldSource(name: string, type: string, defaultSource?: string): string {
+export function edictFieldSource(name: string, type: string, defaultSource?: string, jsonName?: string): string {
   const escaped = EDICT_KEYWORDS.has(name) ? '`' + name + '`' : name;
+  const alias = jsonName === undefined ? '' : ` as ${edictText(jsonName)}`;
 
-  return `${escaped}: ${type}${defaultSource?.trim() ? ' = ' + defaultSource : ''}`;
+  return `${escaped}: ${type}${alias}${defaultSource?.trim() ? ' = ' + defaultSource : ''}`;
 }
 
 export function switchEdictIntent(

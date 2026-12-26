@@ -1,4 +1,4 @@
-import type { EdictType } from '../model/edict.ts';
+import type { EdictSymbol, EdictType } from '../model/edict.ts';
 
 export const EDICT_LIMITS = { source: 65_536, tokens: 8_192, depth: 128, diagnostics: 40 } as const;
 export const EDICT_IDENTIFIER = /^[A-Za-z_][A-Za-z_0-9]*$/;
@@ -207,6 +207,11 @@ export const EDICT_NATIVE_UNITS: Record<string, string> = {
   'mcintent.mandate': 'Payment amounts use the currency’s minor units. Every payment action must be allowed.'
 };
 export const EDICT_UNKNOWN_TYPE: EdictType = { kind: 'Unknown' };
+export const EDICT_CALLER: EdictSymbol = {
+  name: 'caller',
+  type: { kind: 'Record', fields: { subject: { kind: 'Text' }, issuer: { kind: 'Optional', element: { kind: 'Text' } } } },
+  detail: 'Who requested the operation, taken from the verified credential.'
+};
 
 export const EDICT_APPROVAL_GROUP = /^(\d+)\s+of\s+\[([\s\S]*)\]$/;
 export const EDICT_STANDALONE_CR = /\r(?!\n)/g;

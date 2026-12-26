@@ -665,7 +665,7 @@ test('new EVM intents expose the native fields and preserve separate drafts when
       edictSymbols(document)
         .map((item) => item.name)
         .sort(),
-      roots.sort()
+      [...roots, 'caller'].sort()
     );
 
     const suggestions = edictCompletions(source, source.indexOf('default deny'));
@@ -781,4 +781,10 @@ test('a compiler field error suggests a null check only for known fields on the 
     edictOptionalFieldIssue(local, checked(mutable), {}).message,
     'Copy current to a let binding, then check it for null before reading amount.'
   );
+});
+
+test('a declaration named caller hides the authenticated caller', () => {
+  const document = checked(createEdict('custom').replace('    policy', '    let caller = 5\n\n    policy'));
+
+  assert.deepEqual(edictSymbols(document).filter((item) => item.name === 'caller').map((item) => item.type.kind), ['Integer']);
 });

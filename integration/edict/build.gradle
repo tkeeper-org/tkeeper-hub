@@ -9,8 +9,8 @@ subprojects {
     plugins.withId('java-library') {
         dependencies {
             api platform('com.fasterxml.jackson:jackson-bom:2.22.4')
-            api platform('org.exploit.anvil:bom:0.5.0')
-            api platform('org.exploit.signet:bom:0.1.8')
+            api platform('org.exploit.anvil:bom:0.6.0')
+            api platform('org.exploit.signet:bom:0.1.9')
             constraints { api 'org.bouncycastle:bcprov-jdk18on:1.87' }
             testImplementation platform('org.junit:junit-bom:6.0.0')
             testImplementation 'org.junit.jupiter:junit-jupiter'

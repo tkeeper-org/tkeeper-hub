@@ -140,11 +140,18 @@ function layout(tokens: Token[], issues: PolicyIssue[], source: string) {
   }
 }
 
+function jsonName(field: EdictNode): string | undefined {
+  const alias = terminals(field).find((token) => token.text.startsWith('"'));
+
+  return alias && unquote(alias.text);
+}
+
 function fields(parent: EdictNode): EdictField[] {
   return children(parent, 'inputField').map((item) => ({
     ...item,
     name: fieldName(child(item, 'memberName')?.text ?? ''),
     type: child(item, 'typeReference')?.text ?? '',
+    jsonName: jsonName(item),
     defaultSource: child(item, 'expression')?.text,
     node: item
   }));

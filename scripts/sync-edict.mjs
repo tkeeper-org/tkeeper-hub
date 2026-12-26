@@ -105,6 +105,7 @@ const typeFiles = [
   'src/main/kotlin/org/exploit/keeper/constant/authority/AuthorityType.kt',
   'src/main/kotlin/org/exploit/keeper/constant/authority/AuthorityPolicyTypes.kt',
   'src/main/kotlin/org/exploit/keeper/constant/authority/AuthorityPolicyLimits.kt',
+  'src/main/kotlin/org/exploit/keeper/constant/authority/PolicyCallerFields.kt',
   'features/digital-assets/evm/src/main/kotlin/org/exploit/keeper/authority/evm/constant/EvmSigningPolicyTypes.kt',
   ...['evm', 'bitcoin', 'tron', 'solana', 'xrp', 'xlm'].map(
     (type) =>

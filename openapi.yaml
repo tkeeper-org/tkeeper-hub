@@ -48,8 +48,8 @@ tags:
   - name: System
     description: Peer discovery and maintenance
 x-keeper-contract:
-  version: 5.0.0
-  sha256: 40314a5238e5e51335df14559631b81b4c41be6a59f0b8015129cd81d9d25daa
+  version: 5.1.0
+  sha256: 26fde265984642c25055dc9261c867d31463ad07a41d6884961ba80387692dc3
 paths:
   /auth/config:
     get:
@@ -7132,6 +7132,15 @@ components:
             type: array
             items:
               type: string
+    PolicyCaller:
+      type: object
+      additionalProperties: false
+      required: [subject, issuer]
+      properties:
+        subject:
+          type: string
+        issuer:
+          type: [string, 'null']
     PolicySimulationRequest:
       type: object
       additionalProperties: false
@@ -7164,6 +7173,11 @@ components:
                 type: object
                 additionalProperties:
                   type: [object, array, string, number, boolean, 'null']
+        caller:
+          anyOf:
+            - $ref: '#/components/schemas/PolicyCaller'
+            - type: 'null'
+          description: Authenticated caller for policies that read caller. Defaults to the signed-in user.
     PolicySimulationSchema:
       type: object
       required: [intent, fields, methods, multipleCalls, externalPdp, chainId]
@@ -7219,6 +7233,8 @@ components:
                 type: string
               effect:
                 type: string
+                enum: [allow, deny, require]
+                description: Rule keyword. Decisions use separate names.
         approvals:
           type: array
           items:

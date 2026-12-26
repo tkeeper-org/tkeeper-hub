@@ -23,6 +23,7 @@ export interface EdictFieldDraft {
   name: string;
   type: string;
   defaultSource: string;
+  jsonName?: string;
 }
 export interface EdictRuleDraft {
   effect: 'allow' | 'deny' | 'require';

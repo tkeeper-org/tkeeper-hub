@@ -1,4 +1,5 @@
 import {
+  EDICT_CALLER,
   EDICT_WHITESPACE,
   EDICT_WIRE_INTEGER,
   EDICT_WIRE_INTEGER_PREFIX,
@@ -390,6 +391,9 @@ export function edictSymbols(
       : { detail: 'Native input derived from the signed artifact.' })
   }));
   const inputNames = new Set(Object.keys(native));
+
+  if (!document.declarations.some((item) => item.name === EDICT_CALLER.name)) symbols.push(EDICT_CALLER);
+
   const methodCount = extensions.reduce(
     (count, item) =>
       count + children(item.node, 'extensionItem').filter((item) => child(item, 'signatureDeclaration')).length,
