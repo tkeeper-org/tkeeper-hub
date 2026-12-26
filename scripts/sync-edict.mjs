@@ -112,6 +112,8 @@ const typeFiles = [
       `features/digital-assets/${type}/src/main/kotlin/org/exploit/keeper/authority/${type}/constant/${{ evm: 'Evm', bitcoin: 'Bitcoin', tron: 'Tron', solana: 'Solana', xrp: 'Xrp', xlm: 'Xlm' }[type]}PolicyTypes.kt`
   ),
   'features/authority-x509/src/main/kotlin/org/exploit/keeper/authority/x509/constant/X509PolicyTypes.kt',
+  'features/authority-ssh/src/main/kotlin/org/exploit/keeper/authority/ssh/constant/SshIntents.kt',
+  'features/authority-ssh/src/main/kotlin/org/exploit/keeper/authority/ssh/constant/SshPolicyTypes.kt',
   'src/main/kotlin/org/exploit/keeper/util/authority/PolicyTypes.kt',
   'src/main/kotlin/org/exploit/keeper/util/authority/AuthorityValues.kt'
 ];

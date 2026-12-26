@@ -16,7 +16,7 @@ if (!new File(edictRoot, 'core/build.gradle').isFile()) {
     throw new GradleException('TKeeper submodule is missing. Run git submodule update --init --recursive.')
 }
 
-def edictModules = ['core', 'extension-api', 'fn-commons', 'authority', 'authority-oci', 'oras', 'formats', 'json', 'typed', 'x509',
+def edictModules = ['core', 'extension-api', 'fn-commons', 'authority', 'authority-oci', 'oras', 'formats', 'json', 'typed', 'x509', 'ssh',
     'digital-assets', 'digital-assets:contracts', 'digital-assets:evm', 'digital-assets:bitcoin',
     'digital-assets:tron', 'digital-assets:solana', 'digital-assets:xrp', 'digital-assets:xlm',
     'digital-assets:xlm:soroban', 'agentic-payments', 'agentic-payments:ap2', 'agentic-payments:mc-vi']

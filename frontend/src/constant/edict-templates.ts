@@ -86,6 +86,12 @@ export const EDICT_TEMPLATES: PolicyTemplate[] = [
     "documentation": "docs/edict/README.md"
   },
   {
+    "id": "ssh-command",
+    "type": "ssh.certificate",
+    "source": "language \"edict-v1\"\n\nauthority \"ssh-command\" {\n    intent = \"ssh.certificate\"\n    version = \"1\"\n    title = \"Status command on production hosts\"\n\n    policy \"status-command\" {\n        deny \"extensions\" if (certificate.extensions.count() > 0)\n        deny \"long-lived\" if (certificate.validBefore - Time.now() > Duration.minutes(5))\n\n        allow \"status\" when {\n            certificate.principals == [\"deploy\"]\n            certificate.sourceAddresses == [\"10.0.0.0/24\"]\n            certificate.forceCommand == \"/usr/local/bin/deploy status\"\n        }\n    }\n}\n",
+    "documentation": "docs/edict/README.md"
+  },
+  {
     "id": "ap2-payment",
     "type": "ap2.mandate",
     "source": "language \"edict-v1\"\n\nauthority \"ap2-payment\" {\n    intent = \"ap2.mandate\"\n    version = \"1\"\n\n    config {\n        merchants = {\n            officeShop = {\n                website = \"https://office.example\"\n            }\n        }\n        methods = {\n            companyCard = {\n                id = \"card-1\"\n                type = \"card\"\n            }\n        }\n    }\n\n    policy \"office-purchases\" {\n        let maxPerPurchase = 10000\n        let maxPerRequest = 15000\n        deny \"request-total\" when {\n            not request.allAmountsKnown or purchases.map(p -> p.payment.amount).sum() > maxPerRequest\n        }\n        allow \"office-purchase\" when {\n            action.kind == \"purchase\"\n            checkout.content.merchant.website == merchants.officeShop.website\n            payment.payee.website == merchants.officeShop.website\n            payment.instrument.id == methods.companyCard.id\n            payment.instrument.type == methods.companyCard.type\n            payment.currency == \"USD\"\n            payment.amount <= maxPerPurchase\n        }\n    }\n}\n",

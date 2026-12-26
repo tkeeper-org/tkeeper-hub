@@ -2316,6 +2316,73 @@
       }
     }
   },
+  "ssh.certificate" : {
+    "Certificate" : {
+      "kind" : "Record",
+      "fields" : {
+        "authorityKeyFingerprint" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "extensions" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "[]"
+        },
+        "forceCommand" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "null"
+        },
+        "principals" : {
+          "kind" : "List",
+          "element" : {
+            "kind" : "Text"
+          },
+          "defaultSource" : "[]"
+        },
+        "publicKey" : {
+          "kind" : "Bytes"
+        },
+        "publicKeyFingerprint" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "publicKeyType" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "serial" : {
+          "kind" : "Integer",
+          "defaultSource" : "0"
+        },
+        "sourceAddresses" : {
+          "kind" : "Optional",
+          "element" : {
+            "kind" : "List",
+            "element" : {
+              "kind" : "Text"
+            }
+          },
+          "defaultSource" : "null"
+        },
+        "subject" : {
+          "kind" : "Text",
+          "defaultSource" : "\"\""
+        },
+        "validAfter" : {
+          "kind" : "Time"
+        },
+        "validBefore" : {
+          "kind" : "Time"
+        }
+      }
+    }
+  },
   "tron.transaction" : {
     "Contract" : {
       "kind" : "Record",

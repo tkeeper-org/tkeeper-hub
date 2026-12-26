@@ -72,6 +72,12 @@ export const EDICT_INTENTS = [
     detail: 'Names, validity and certificate extensions.'
   },
   {
+    id: 'ssh.certificate',
+    example: 'issue-certificate',
+    label: 'OpenSSH certificate',
+    detail: 'Accounts, validity, forced command and source addresses.'
+  },
+  {
     id: 'ap2.mandate',
     example: 'approve-payment',
     label: 'AP2 payment',
@@ -190,6 +196,8 @@ export const EDICT_CONFIG_FIELDS: Record<
   ]
 };
 export const EDICT_NATIVE_UNITS: Record<string, string> = {
+  'ssh.certificate':
+    'Compare a forced command in full. A null forced command permits any command; null source addresses permit any address.',
   'evm.transaction':
     'Transaction value and gas fees use wei. Contract amounts use the declared integer units, such as token base units.',
   'evm.7702':

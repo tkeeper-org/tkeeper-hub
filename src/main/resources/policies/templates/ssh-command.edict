@@ -1,0 +1,18 @@
+language "edict-v1"
+
+authority "ssh-command" {
+    intent = "ssh.certificate"
+    version = "1"
+    title = "Status command on production hosts"
+
+    policy "status-command" {
+        deny "extensions" if (certificate.extensions.count() > 0)
+        deny "long-lived" if (certificate.validBefore - Time.now() > Duration.minutes(5))
+
+        allow "status" when {
+            certificate.principals == ["deploy"]
+            certificate.sourceAddresses == ["10.0.0.0/24"]
+            certificate.forceCommand == "/usr/local/bin/deploy status"
+        }
+    }
+}

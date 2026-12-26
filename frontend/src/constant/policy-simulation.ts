@@ -15,6 +15,7 @@ export const SCENARIO_PRIMARY_FIELDS: Record<string, readonly string[]> = {
   'xrp.transaction': ['account', 'destination', 'amount', 'destinationTag'],
   'xlm.transaction': ['source', 'operations', 'effects', 'fee'],
   'x509.tbs-certificate': ['subject', 'issuer', 'validity', 'extensions', 'version'],
+  'ssh.certificate': ['certificate'],
   'ap2.mandate': ['payment', 'checkout'],
   'mcintent.mandate': ['payment', 'checkout']
 };

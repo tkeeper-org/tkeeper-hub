@@ -30,6 +30,7 @@ const intents = {
   'xrp.transaction': 'docs/digital-assets/xrp.md',
   'xlm.transaction': 'docs/digital-assets/xlm.md',
   'x509.tbs-certificate': 'docs/pki/x509.md',
+  'ssh.certificate': 'docs/pki/ssh.md',
   'ap2.mandate': 'docs/ai/agentic-payments/ap2.md',
   'mcintent.mandate': 'docs/ai/agentic-payments/mcintent.md'
 };

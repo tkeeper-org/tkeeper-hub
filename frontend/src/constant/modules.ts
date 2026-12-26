@@ -2,6 +2,7 @@ export const MODULE_LABELS: Readonly<Record<string, string>> = {
   core: 'Core',
   mandate: 'Mandates',
   'authority-x509': 'X.509 Certificates',
+  'authority-ssh': 'OpenSSH Certificates',
   'auth-dev': 'Dev Auth',
   'dry-run': 'Dry Run'
 };

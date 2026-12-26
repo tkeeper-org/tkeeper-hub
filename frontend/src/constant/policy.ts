@@ -94,6 +94,10 @@ export const POLICY_TEMPLATE_LABELS: Record<string, { title: string; description
     title: 'Server certificate',
     description: 'Restrict server names, certificate purpose and validity period.'
   },
+  'ssh-command': {
+    title: 'SSH command',
+    description: 'Permit one command on production hosts with a short-lived certificate.'
+  },
   'ap2-payment': { title: 'AP2 payment', description: 'Limit merchants, payment methods and purchase totals.' },
   'mcintent-payment': {
     title: 'Mastercard Verifiable Intent',

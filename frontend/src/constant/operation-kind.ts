@@ -12,6 +12,7 @@ export const INTENT_OPERATION_LABELS: Readonly<Record<string, string>> = {
   'solana.transaction': 'Solana Transaction',
   'xrp.transaction': 'XRP Transaction',
   'x509.tbs-certificate': 'Certificate Signing',
+  'ssh.certificate': 'SSH Certificate',
   'ap2.mandate': 'AP2 payment',
   'mcintent.mandate': 'Mastercard Verifiable Intent',
   'evm.7702': 'EVM code delegation',
@@ -62,7 +63,7 @@ const OPERATION_TYPE_SECTIONS = [
     ]
   },
   { label: 'Agentic Payments', kinds: ['intent:ap2.mandate', 'intent:mcintent.mandate'] },
-  { label: 'Certificates', kinds: ['intent:x509.tbs-certificate'] },
+  { label: 'Certificates', kinds: ['intent:x509.tbs-certificate', 'intent:ssh.certificate'] },
   {
     label: 'Calls',
     kinds: ['intent:custom']
@@ -83,6 +84,7 @@ const OPERATION_TYPE_SEARCH_TERMS: Readonly<Record<string, string>> = {
   'intent:ap2.mandate': 'Google',
   'intent:mcintent.mandate': 'MCVI',
   'intent:custom': 'MCP custom',
+  'intent:ssh.certificate': 'OpenSSH',
   'key.create': 'Create key',
   'key.refresh': 'Refresh reshare',
   destroy: 'Delete generation'
@@ -122,6 +124,7 @@ export const OPERATION_NETWORK_ICONS: Readonly<Record<string, string>> = {
 
 export const OPERATION_ACTION_ICONS: Readonly<Record<string, [icon: string, tone: string]>> = {
   'x509.tbs-certificate': ['certificate', 'teal'],
+  'ssh.certificate': ['certificate', 'teal'],
   custom: ['code', 'purple'],
   arbitrary: ['signature', 'blue'],
   sign: ['signature', 'blue'],

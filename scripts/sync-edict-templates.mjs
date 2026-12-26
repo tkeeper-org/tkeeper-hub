@@ -19,6 +19,7 @@ const names = [
   'xlm-payment',
   'soroban-call',
   'x509-server',
+  'ssh-command',
   'ap2-payment',
   'mcintent-payment'
 ];

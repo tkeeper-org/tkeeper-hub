@@ -48,7 +48,7 @@ dependencies {
     implementation 'io.quarkus:quarkus-scheduler'
     implementation 'org.jooq:jooq:3.21.9'
     implementation 'io.quarkiverse.mcp:quarkus-mcp-server-http:2.0.3'
-    ['authority', 'fn-commons', 'typed', 'x509', 'digital-assets:evm', 'digital-assets:bitcoin',
+    ['authority', 'fn-commons', 'typed', 'x509', 'ssh', 'digital-assets:evm', 'digital-assets:bitcoin',
      'digital-assets:tron', 'digital-assets:solana', 'digital-assets:xrp', 'digital-assets:xlm',
      'agentic-payments:ap2', 'agentic-payments:mc-vi'].each {
         implementation project(":edict:$it")
