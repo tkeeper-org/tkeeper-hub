@@ -7,4 +7,5 @@
     <include file="postgresql/003-approver-invitations.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/004-approval-collection.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/005-operation-results.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/006-slack-delivery.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

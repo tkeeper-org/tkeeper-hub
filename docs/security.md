@@ -59,6 +59,12 @@ Issued JWTs and their signatures aren't part of a saved operation. A token that
 needed approval stays in a separate table until the requester takes it or it
 expires, for one hour at most. Database backups made in that time contain it.
 
+With [Slack notifications](slack.md) on, Hub sends Slack the operation type, the
+key ID, the subject of the requester, the approval deadline, and a link to the operation. The
+database keeps the delivery status of each message, but not the webhook URL.
+Anyone with that URL can post to the channel, including fake approval requests.
+They can't approve an operation or read anything from Hub.
+
 The OCI pull credentials let Keeper peers read published policies from Hub.
 They don't grant access to Keeper.
 

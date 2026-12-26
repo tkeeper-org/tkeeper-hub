@@ -38,6 +38,8 @@ paths to enable HTTPS on port 8443 for REST, MCP, and OCI clients.
 | `HUB_OCI_ORIGIN` | Hub HTTPS origin for authority references, reachable from every Keeper peer |
 | `HUB_OCI_REPOSITORY` | Authority repository. Default is `tkeeper/authorities` |
 | `HUB_OCI_PULL_USERNAME`, `HUB_OCI_PULL_PASSWORD` | Service credentials for OCI reads. Required with `HUB_OCI_ORIGIN` |
+| `HUB_PUBLIC_ORIGIN` | Public origin of the web app for links in [Slack notifications](slack.md) |
+| `HUB_SLACK_WEBHOOK_URL_FILE` | Path of a file with the Slack webhook URL. See [Slack notifications](slack.md) for all settings |
 
 Hub uses the default JVM CAs and the optional `HUB_TRUST_CA_FILE` bundle to
 verify certificates and hostnames on outbound HTTPS connections to OIDC

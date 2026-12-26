@@ -64,6 +64,7 @@ See [Security model](docs/security.md) for the full trust boundaries.
 | Grant access to Hub actions | [Permissions](docs/permissions.md) |
 | Sign, approve, and read results through REST or MCP | [Operations](docs/operations.md) |
 | Connect an AI agent | [MCP endpoint](docs/mcp.md) |
+| Post approval requests to a Slack channel | [Slack notifications](docs/slack.md) |
 | Write and publish Edict policies | [Authorities](docs/authorities.md) |
 | Issue JWTs and publish their verification keys | [JWT issuers](docs/jwt-issuers.md) |
 | Call the REST API | [OpenAPI contract](openapi.yaml) |
