@@ -27,7 +27,7 @@ the required approvals, while the mandate and proofs are still valid.
 A saved operation runs on the Keeper that issued its mandate. To choose that
 peer, set `approvals.keeperId` when you submit the request.
 
-Hub can post a [Slack message](slack.md) when an operation needs approval.
+Hub can [send an alert to Slack](integrations.md) when an operation needs approval.
 
 To add an approver, create an invitation in **Approvers** and send the
 `/invite#<token>` link. The recipient signs in and registers a passkey.

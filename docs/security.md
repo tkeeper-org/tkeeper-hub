@@ -59,11 +59,19 @@ Issued JWTs and their signatures aren't part of a saved operation. A token that
 needed approval stays in a separate table until the requester takes it or it
 expires, for one hour at most. Database backups made in that time contain it.
 
-With [Slack notifications](slack.md) on, Hub sends Slack the operation type, the
-key ID, the subject of the requester, the approval deadline, and a link to the operation. The
-database keeps the delivery status of each message, but not the webhook URL.
-Anyone with that URL can post to the channel, including fake approval requests.
+With an [integration](integrations.md) on, Hub sends the service the operation type,
+the key ID, the subject of the requester, the approval deadline, and a link to
+the operation. The database keeps the delivery status of each alert.
+
+Secrets of integrations set up in Hub, such as a Slack webhook URL, are
+encrypted in the database with AES-256-GCM. The key comes from the deployment and
+isn't in the database. The API never returns a saved secret. Anyone with
+a Slack webhook URL can post to the channel, including fake approval requests.
 They can't approve an operation or read anything from Hub.
+
+A user with `tkeeper.integrations.manage` can send alerts to a Slack channel of
+their choice, so grant it only to administrators. It doesn't allow changing
+Keeper peers, sign-in, or any other trust setting. Those stay in the deployment.
 
 The OCI pull credentials let Keeper peers read published policies from Hub.
 They don't grant access to Keeper.

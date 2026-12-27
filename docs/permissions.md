@@ -10,6 +10,7 @@ An empty `limit` denies every permission.
 | `tkeeper.policies.publish` | Write, simulate, and publish authorities |
 | `tkeeper.operations.read.all` | Read operations of every user |
 | `tkeeper.compliance.inventory` | Show key inventory details on operations |
+| `tkeeper.integrations.manage` | View, change, test, and remove [integrations](integrations.md) |
 
 Use `GET /v1/session` to see the user’s grants and limit in Hub. Hub reuses
 both for up to 30 seconds per token.
