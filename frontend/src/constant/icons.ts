@@ -132,6 +132,15 @@ export const ICONS: Record<string, IconDefinition> = {
       ['line', { x1: '6', x2: '6.01', y1: '18', y2: '18', key: 'nzw8ys' }]
     ]
   },
+  plug: {
+    className: 'lucide lucide-plug',
+    nodes: [
+      ['path', { d: 'M12 22v-5', key: '1ega77' }],
+      ['path', { d: 'M9 8V2', key: '14iosj' }],
+      ['path', { d: 'M15 8V2', key: '18g5xt' }],
+      ['path', { d: 'M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z', key: 'osxo6l' }]
+    ]
+  },
   plus: {
     className: 'lucide lucide-plus',
     nodes: [

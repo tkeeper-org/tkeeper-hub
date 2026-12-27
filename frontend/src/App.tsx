@@ -19,6 +19,7 @@ import { AssignedAuthorityPage } from './component/policy/AssignedAuthorityPage.
 import { SigningPage } from './component/workspace/SigningPage.tsx';
 import { InventoryPage } from './component/workspace/InventoryPage.tsx';
 import { AuditPage } from './component/audit/AuditPage.tsx';
+import { IntegrationsPage } from './component/integration/IntegrationsPage.tsx';
 import { SignInPage } from './component/session/SignInPage.tsx';
 import { SessionExpired } from './component/session/SessionExpired.tsx';
 import type { RuntimeAccess } from './model/access.ts';
@@ -236,6 +237,7 @@ export function App() {
                   )}
                   {page === 'inventory' && access.pages.inventory && <InventoryPage hub={hub} />}
                   {page === 'audit' && access.pages.audit && <AuditPage hub={hub} />}
+                  {page === 'integrations' && access.pages.integrations && <IntegrationsPage hub={hub} />}
                   {page === 'system' && access.pages.system && (
                     <SystemPage hub={hub} />
                   )}

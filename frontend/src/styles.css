@@ -2241,6 +2241,37 @@ textarea.policy-source-input {
   font-size: 12px;
   white-space: nowrap;
 }
+.integration .panel-body > .secondary {
+  margin-bottom: 20px;
+}
+.integration fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.integration-status {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.integration-status[data-on] {
+  color: var(--green);
+}
+.integration-events {
+  margin: 24px 0 16px;
+}
+.integration-events .field-label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.integration-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 13px;
+}
 .file-button {
   position: relative;
   overflow: hidden;

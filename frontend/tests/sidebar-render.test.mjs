@@ -96,10 +96,10 @@ test('sidebar keeps denied sections visible and sends its home link to an availa
   assert.match(text, /Overview/);
   assert.match(text, /System/);
 
-  for (const label of ['Identity Keys', 'Authorities', 'Approvers', 'Inventory', 'Audit', 'Signing'])
+  for (const label of ['Identity Keys', 'Authorities', 'Approvers', 'Inventory', 'Audit', 'Integrations', 'Signing'])
     assert.ok(text.includes(label), label);
 
-  assert.equal((html.match(/aria-disabled="true"/g) ?? []).length, 6);
+  assert.equal((html.match(/aria-disabled="true"/g) ?? []).length, 7);
   assert.doesNotMatch(html, /href="\/keys"/);
   assert.equal((html.match(/href="/g) ?? []).length, 3);
   assert.ok(html.includes(`href="${routePath('operations')}"`));
@@ -206,7 +206,7 @@ test('drawer content retains permissions, the selected section and distinct grou
   });
 
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
-  assert.equal((html.match(/aria-disabled="true"/g) ?? []).length, 6);
+  assert.equal((html.match(/aria-disabled="true"/g) ?? []).length, 7);
   assert.match(html, /aria-label="2 awaiting action"/);
 
   const { document } = new JSDOM(html).window;

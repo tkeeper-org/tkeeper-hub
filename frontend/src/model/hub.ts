@@ -115,6 +115,7 @@ export type Page =
   | 'approvers'
   | 'inventory'
   | 'audit'
+  | 'integrations'
   | 'system'
   | 'invite'
   | 'auth-callback'

@@ -68,7 +68,8 @@ test('each protected resource has its own permission and scoped peer controls do
     ['inventory', '/v1/compliance/inventory'],
     ['expiredInventory', '/v1/expirations'],
     ['systemControls', '/v1/system/controls'],
-    ['auditSinks', '/v1/system/audit-sinks']
+    ['auditSinks', '/v1/system/audit-sinks'],
+    ['manageIntegrations', '/v1/integrations']
   ];
 
   for (const [action, path] of cases) {

@@ -97,6 +97,7 @@ export function resourceAllowed(access: RuntimeAccess, path: string): boolean {
   if (route.startsWith('/v1/identities')) return access.actions.identityList === true;
   if (route.startsWith('/v1/compliance/inventory')) return access.actions.inventory === true;
   if (route.startsWith('/v1/expirations')) return access.actions.expiredInventory === true;
+  if (route.startsWith('/v1/integrations')) return access.actions.manageIntegrations === true;
   if (route.startsWith('/v1/system/controls')) return access.actions.systemControls === true;
   if (route.startsWith('/v1/system/audit-sinks')) return access.actions.auditSinks === true;
   if (route.startsWith('/v1/system/authorization')) return access.actions.authorizationConfig === true;

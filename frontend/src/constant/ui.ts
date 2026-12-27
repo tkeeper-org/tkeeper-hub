@@ -14,6 +14,7 @@ export const NAVIGATION: { id: Page; label: string; icon: string; group?: (typeo
     { id: 'signing', label: 'Signing', icon: 'signature', group: 'access' },
     { id: 'inventory', label: 'Inventory', icon: 'archive', group: 'control' },
     { id: 'audit', label: 'Audit', icon: 'audit', group: 'control' },
+    { id: 'integrations', label: 'Integrations', icon: 'plug', group: 'control' },
     { id: 'system', label: 'System', icon: 'server', group: 'control' }
   ];
 

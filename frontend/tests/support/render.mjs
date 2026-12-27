@@ -46,6 +46,7 @@ export const FULL_ACCESS = {
       'writeAuthorities',
       'publishAuthorities',
       'readAllOperations',
+      'manageIntegrations',
       'inventory',
       'expiredInventory',
       'verifyAudit',
