@@ -20,6 +20,14 @@ language and publication.
 For `jwt.claims`, see [JWT issuers](jwt-issuers.md) for the issuer address and
 the public verification keys.
 
+For `ssh.certificate`, a CA key signs short-lived OpenSSH user certificates. The
+**SSH command** template permits one command on production hosts. In a policy,
+always compare `certificate.forceCommand` and `certificate.sourceAddresses`. If
+they're `null`, the certificate allows any command and any client address. The
+[OpenAPI contract](../openapi.yaml) describes the request under
+`SshCertificateArtifact`. Keeper must run an image
+[with OpenSSH signing](https://github.com/tkeeper-org/tkeeper/blob/main/docs/pki/ssh.md).
+
 Policies can read `caller.subject` and `caller.issuer`. A simulation uses your
 own identity unless the API request sets `caller`.
 
