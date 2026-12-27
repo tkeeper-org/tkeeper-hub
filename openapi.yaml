@@ -49,6 +49,8 @@ tags:
     description: Native expiration inventory
   - name: System
     description: Peer discovery and maintenance
+  - name: Integrations
+    description: Services that receive alerts about operations
 x-keeper-contract:
   version: 5.1.0
   sha256: 26fde265984642c25055dc9261c867d31463ad07a41d6884961ba80387692dc3
@@ -2893,6 +2895,109 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PolicyHelp'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/integrations:
+    get:
+      operationId: listIntegrations
+      tags:
+        - Integrations
+      summary: List the services that receive alerts
+      description: Requires tkeeper.integrations.manage. Secret values are never returned.
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationsPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/integrations/{id}:
+    put:
+      operationId: saveIntegration
+      tags:
+        - Integrations
+      summary: Save the settings of an integration
+      description: Requires tkeeper.integrations.manage. An omitted or empty secret keeps its saved value. Every replica
+        uses the new settings without a restart. A stale revision is rejected with 409.
+      parameters:
+        - $ref: '#/components/parameters/IntegrationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationUpdateRequest'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/integrations/{id}/remove:
+    post:
+      operationId: removeIntegration
+      tags:
+        - Integrations
+      summary: Delete the settings and secrets of an integration
+      description: Requires tkeeper.integrations.manage.
+      parameters:
+        - $ref: '#/components/parameters/IntegrationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationRemoveRequest'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/integrations/{id}/test:
+    post:
+      operationId: testIntegration
+      tags:
+        - Integrations
+      summary: Send a test alert with the saved settings
+      description: Requires tkeeper.integrations.manage. The response is 200 even if the service rejected the alert.
+      parameters:
+        - $ref: '#/components/parameters/IntegrationId'
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationTestResult'
         '401':
           $ref: '#/components/responses/Unauthorized'
         default:
@@ -7649,7 +7754,159 @@ components:
                 type: string
               message:
                 type: string
+    AlertEvent:
+      type: string
+      enum:
+        - APPROVAL_REQUIRED
+        - FAILED
+        - EXPIRED
+    IntegrationManagement:
+      type: string
+      description: DEPLOYMENT means the settings come from environment variables and are read-only.
+      enum:
+        - HUB
+        - DEPLOYMENT
+    IntegrationFieldView:
+      type: object
+      required:
+        - id
+        - label
+        - help
+        - placeholder
+        - secret
+        - required
+        - configured
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        help:
+          type: string
+        placeholder:
+          type: string
+        secret:
+          type: boolean
+        required:
+          type: boolean
+        configured:
+          type: boolean
+          description: False when no value is saved or Hub can't decrypt it.
+        value:
+          type: string
+          description: Omitted for a secret.
+    IntegrationView:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - fields
+        - events
+        - enabled
+        - configured
+        - managedBy
+        - revision
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationFieldView'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlertEvent'
+        enabled:
+          type: boolean
+        configured:
+          type: boolean
+          description: True when every required value is available.
+        managedBy:
+          $ref: '#/components/schemas/IntegrationManagement'
+        revision:
+          type: integer
+          format: int64
+          description: Send it back with the next change. 0 means nothing was saved in Hub.
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          $ref: '#/components/schemas/OperationOwner'
+    IntegrationsPage:
+      type: object
+      required:
+        - items
+        - events
+        - missingConfiguration
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationView'
+        events:
+          type: array
+          description: Every event an integration can receive.
+          items:
+            $ref: '#/components/schemas/AlertEvent'
+        missingConfiguration:
+          type: array
+          description: Backend variables to set before settings can be saved in Hub.
+          items:
+            type: string
+    IntegrationUpdateRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - revision
+        - enabled
+        - events
+      properties:
+        revision:
+          type: integer
+          format: int64
+        enabled:
+          type: boolean
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlertEvent'
+        values:
+          type: object
+          description: Values by field ID.
+          additionalProperties:
+            type: string
+            maxLength: 2048
+    IntegrationRemoveRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - revision
+      properties:
+        revision:
+          type: integer
+          format: int64
+    IntegrationTestResult:
+      type: object
+      required:
+        - delivered
+      properties:
+        delivered:
+          type: boolean
+        reason:
+          type: string
   parameters:
+    IntegrationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
     OpenIdKeyId:
       name: keyId
       in: path
